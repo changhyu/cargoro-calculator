@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>차량 파일을 열면 홍보 글과 이미지가 바로 나와요 | 카고로</title>
+<meta name="description" content="차량 한 대마다 글 4개와 이미지 3장이 만들어져요.">
+<style>
+:root{--ink:#102f2a;--green:#00674f;--line:#d9e5df;--muted:#52625f;--mint:#00c48c}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f6;color:var(--ink);font:16px/1.55 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1140px;margin:auto;padding:0 28px 60px}
+header,.row,.actions,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+.brand{gap:4px;font-weight:850;font-size:22px}
+.brand svg{width:37px;margin-left:-6px}
+small,p{color:var(--muted)}
+small{font-size:14px}
+.hero,.outputs{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center}
+.hero{padding:58px 0 44px}
+@media(min-width:841px){
+.hero:has(figure[hidden]){display:block;padding:30px 0}
+.hero:has(figure[hidden])>div{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:24px}
+.hero:has(figure[hidden]) h1{font-size:30px;grid-row:1/3;margin:0}
+.hero:has(figure[hidden]) .lead{display:none}
+.hero:has(figure[hidden]) .actions{margin:0 0 8px}
+}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,3.6vw,46px);line-height:1.23;letter-spacing:-.055em;margin-bottom:18px}
+h1 span{color:var(--green);display:inline-block}
+h2{font-size:23px;line-height:1.4}
+h3{font-size:18px}
+.lead{font-size:18px}
+.actions{margin:26px 0 12px}
+button,a,select{font:inherit;color:var(--ink);letter-spacing:inherit;background:white;border:1px solid #c2d4cc;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:650;min-height:46px;max-width:100%}
+button:hover,a:hover{background:#e5f6ee}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#004c3b}
+:focus-visible{outline:3px solid #ad5500;outline-offset:4px}
+figure{margin:0;min-width:0}
+canvas{display:block;width:100%;border-radius:15px}
+figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px}
+details{border-top:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0;max-width:800px}
+#notice:not(:empty),.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
+#notice:not(:empty){border-left:4px solid #ba6525;margin-bottom:20px}
+#notice p{color:#943815}
+#result{border-top:1px solid var(--line);padding:28px 0}
+.outputs{gap:20px;align-items:stretch;margin-top:18px}
+.panel{min-width:0;display:flex;flex-direction:column;gap:16px}
+.channels{display:flex;gap:5px;flex-wrap:wrap}
+.channels button{font-size:15px;padding:8px 11px;min-height:42px;border-color:transparent;background:#f1f5f3}
+.channels [aria-pressed=true]{background:var(--ink);color:white}
+#post{white-space:pre-wrap;user-select:text;padding:14px 0;color:var(--ink)}
+.panel .row{margin-top:auto}
+.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.images a{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;background:#f2f6f4;padding:8px;border:0;text-decoration:none;font-size:14px}
+.images a:hover{background:#daf2e7}
+.images canvas{border-radius:5px;margin:auto 0}
+#result small{display:block}
+@media(max-width:840px){
+main{padding:0 20px 36px}
+header{padding:14px 0}
+.hero,.outputs{display:block}
+.hero{padding:32px 0 25px}
+figure,.panel{margin-top:22px}
+.panel,#notice:not(:empty){padding:16px}
+.lead{font-size:16px}
+.actions{margin-top:20px;gap:8px}
+button,select{padding:10px 12px}
+.channels button{font-size:14px;padding:7px}
+.images{gap:6px}
+.images a{padding:5px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">
+<svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M300.34,730.45V478.02A205.83,205.83 0 0 1 712.01,478.02V565.4" fill="none" stroke="currentColor" stroke-width="120.39" stroke-linecap="round"/><circle cx="712.01" cy="740.16" r="71.85" fill="var(--mint)"/></svg>
+카고로</div><small>차량 홍보 도구</small></header>
+<section class="hero">
+<div>
+<h1>차량 파일을 열면<br><span>홍보 글과 이미지가</span> <span>바로 나와요</span></h1>
+<p class="lead">차량 한 대마다 글 4개와 이미지 3장이 만들어져요.</p>
+<div class="actions">
+<input id="file" type="file" accept=".csv,text/csv" hidden>
+<button id="pick" class="primary">차량 CSV 열기</button>
+<button id="example">예시로 보기</button>
+</div>
+<small>파일은 이 브라우저 안에서만 읽어요.</small>
+</div>
+<figure id="preview"><canvas id="sample" aria-label="가상 업체의 카니발 홍보 이미지 예시"></canvas>
+<figcaption>가상 업체의 홍보 이미지 예시</figcaption></figure>
+</section>
+<div role="status" id="notice"></div>
+<section id="result" hidden>
+<div class="row"><h2 id="heading" tabindex="-1"></h2><select id="cars" aria-label="차량 선택"></select><button id="clear">결과 지우기</button></div>
+<div class="outputs">
+<div class="panel">
+<h3>채널별 홍보 글</h3>
+<div class="channels" id="channels" aria-label="글 종류"></div>
+<p id="post"></p>
+<div class="row"><button class="primary" id="copy">글 복사</button><small id="feedback" role="status"></small></div>
+</div>
+<div class="panel">
+<h3>홍보 이미지</h3>
+<div class="images" id="images"></div>
+<small>이미지를 누르면 해당 크기의 PNG 파일이 저장돼요.</small>
+<p>홍보 글과 이미지는 사장님이 확인하고 직접 올려요.</p>
+</div>
+</div>
+</section>
+<details>
+<summary>CSV 파일 형식과 필수 항목</summary>
+<p>카고로 홍보용 CSV는 UTF-8 형식으로 최대 2MB, 차량 1,000대까지 읽을 수 있어요. 차종, 지역, 일요금원, 업체상호, 문의전화가 있는 차량만 글이 나와요.</p>
+<p>아래 15개 열이 순서대로 들어가요. 차량번호나 고객 정보가 들어갈 별도 열은 받지 않아요.</p>
+<p id="columns"></p>
+<p>예약 날짜는 파일에 없어서 표시하지 않아요. 사진 주소는 열지 않고 요금과 차량 정보로 이미지를 만들어요.</p>
+</details>
+</main>
+<script>
+'use strict';
+const columns = '제조사,차종,연식,연료,승차정원,시간요금원,일요금원,주요금원,월요금원,업체상호,문의전화,기본보험포함,최소운전나이,차량사진URL,지역'.split(',');
+const fuels = new Map(Object.entries({
+  GASOLINE:'휘발유', DIESEL:'디젤', ELECTRIC:'전기차', HYBRID:'하이브리드',
+  PLUG_IN_HYBRID:'플러그인 하이브리드', HYDROGEN:'수소차', LPG:'LPG'
+}));
+
+/** @param {string} text */
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false, closed = false;
+  const malformed = new Error('따옴표가 맞지 않아요. CSV 형식을 확인할 필요가 있어요.');
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  for (let i=0; i<=text.length; i++) {
+    const c = text[i] ?? '\n';
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (text[i+1] === '"') { field += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (c === ',' || c === '\n') {
+      row.push(field.trim());
+      field = '';
+      closed = false;
+      if (row.length > columns.length) throw new Error('홍보용 15개 열만 읽을 수 있어요. 차량번호와 고객 정보 열은 제외돼요.');
+      if (c === '\n') {
+        if (row.length > 1 || row[0]) rows.push(row);
+        if (rows.length > 1001) throw new Error('차량 1,000대까지 한 번에 읽을 수 있어요.');
+        row = [];
+      }
+    } else if (closed) throw malformed;
+    else if (c === '"' && !field) quoted = true;
+    else if (c === '"') throw malformed;
+    else field += c;
+  }
+  if (quoted) throw malformed;
+  return rows;
+}
+
+// 홍보용 내보내기 형식이 바뀌면 이 경계에서 새 열을 매핑한다.
+/** @param {string[][]} rows */
+function mapColumns(rows) {
+  const header = rows.shift();
+  if (!header || header.length !== columns.length || columns.some((key,i)=>key !== header[i]) ||
+      rows.some(row=>row.length !== columns.length)) {
+    throw new Error('카고로 홍보용 CSV의 15개 열과 순서가 맞지 않아요. 차량번호와 고객 정보가 없는 파일만 읽을 수 있어요.');
+  }
+  if (!rows.length) throw new Error('차량 정보가 비어 있어요.');
+  return rows.map(row=>Object.fromEntries(columns.map((key,i)=>{
+    let value=row[i].normalize('NFKC').replace(/[\t\n ]+/g,' ');
+    if (key.endsWith('요금원') && /^[1-9]\d{0,2}(,\d{3}){1,3}$/.test(value)) value=value.replaceAll(',','');
+    return [key,value];
+  })));
+}
+
+/** @param {string} value @param {number} limit */
+function safeLabel(value,limit) {
+  const compact = value.replace(/[\s.,()"_'-]/g,'');
+  return value.length <= limit && /^[가-힣A-Za-z0-9 &.,()"'·+_-]*$/.test(value) &&
+    !/^[+\-]/.test(value) && !/\d{7}|최저가|최고|1위|보장|무료대차|자기부담없음|마감임박|혁신적|차세대|압도적|쉬는차|하세요/i.test(compact) &&
+    !/\d{4}[-.]\d{1,2}[-.]\d{1,2}/.test(value);
+}
+
+/** @param {Record<string,string>} r */
+function validate(r) {
+  const missing = ['차종','지역','일요금원','업체상호','문의전화'].filter(k=>!r[k]);
+  if (missing.length) return missing.join(', ')+' 항목이 비어 있어요.';
+  const invalid = [];
+  for (const key of ['제조사','차종','업체상호']) {
+    if (!safeLabel(r[key], key==='차종'?24:28) || (r[key] && !/[가-힣A-Za-z0-9]/.test(r[key]))) invalid.push(key);
+  }
+  if (!/^[가-힣]{2,10} [가-힣]{1,10}[시군구]$/.test(r.지역) || !safeLabel(r.지역,22)) invalid.push('지역');
+  if (!/^(?:0\d{1,2}[- ]?\d{3,4}[- ]?\d{4}|1[568]\d{2}[- ]?\d{4})$/.test(r.문의전화)) invalid.push('문의전화');
+  for (const key of ['시간요금원','일요금원','주요금원','월요금원']) {
+    if (r[key] && !/^[1-9]\d{0,11}$/.test(r[key])) invalid.push(key);
+  }
+  if (r.연료 && !fuels.has(r.연료)) invalid.push('연료');
+  if (r.연식 && !/^(19|20)\d\d$/.test(r.연식)) invalid.push('연식');
+  if (r.승차정원 && !/^[1-9]\d?$/.test(r.승차정원)) invalid.push('승차정원');
+  if (r.최소운전나이 && !/^(1[89]|[2-9]\d)$/.test(r.최소운전나이)) invalid.push('최소운전나이');
+  if (!['','포함','미포함'].includes(r.기본보험포함)) invalid.push('기본보험포함');
+  if (r.차량사진URL && !/^https?:\/\/[^\s<>"']+$/i.test(r.차량사진URL)) invalid.push('차량사진URL');
+  return invalid.length ? invalid.join(', ')+' 값을 확인할 수 없어요.' : '';
+}
+
+// 행정 단위를 뺀 이름이 완전히 같을 때만 광역 이름을 생략한다.
+/** @param {string} region */
+function displayPlace(region) {
+  const [province,district]=region.split(' ');
+  const name=province.replace(/(특별자치도|특별자치시|특별시|광역시|도)$/,'');
+  return name===district.slice(0,-1) ? district : region;
+}
+
+/** @param {string} text */
+function readRows(text) {
+  const cars = [], errors = [];
+  for (const [i,r] of mapColumns(parseCSV(text)).entries()) {
+    const privateData=Object.entries(r).some(([key,value])=>{
+      const compact=value.replace(/[\s.,()"_'-]/g,'');
+      return /\d{2,3}[가-힣]\d{4}|고객|차량번호|소속ID|지점ID|연락처|@/i.test(compact) ||
+        (key!=='문의전화' && !key.endsWith('요금원') && /01[016789]\d{7,8}/.test(compact));
+    });
+    if (privateData) throw new Error('차량번호나 고객 정보로 보이는 값이 있어 파일을 열지 않았어요.');
+    const error = validate(r);
+    if (error) { errors.push((i+1)+'번째 차량 · '+error); continue; }
+    cars.push({
+      number:i+1, model:r.차종, maker:r.제조사, place:displayPlace(r.지역), year:r.연식, fuel:fuels.get(r.연료),
+      seats:r.승차정원, shop:r.업체상호, phone:r.문의전화, age:r.최소운전나이, insurance:r.기본보험포함,
+      rates:[r.시간요금원,r.일요금원,r.주요금원,r.월요금원]
+    });
+  }
+  return {cars,errors};
+}
+
+/** @param {Car} car */
+function makePack(car) {
+  const {model,place,year,fuel,seats,shop,phone,age,insurance,rates} = car;
+  const monthly = Boolean(rates[3]);
+  const seat = seats ? seats+'인승' : '';
+  const kind = monthly ? '월렌트' : fuel==='전기차' ? '전기차' : Number(seats)>=9 ? seat : '';
+  const vintage = year ? year+'년식' : '';
+  const label = [!kind && vintage,model,kind].filter(Boolean).join(' ');
+  /** @param {number} i */
+  const rate = i=>['한 시간','하루','일주일','한 달'][i]+' '+Number(rates[i]).toLocaleString('ko-KR')+'원';
+  const price = rate(monthly?3:1);
+  const cover = insurance ? '기본 보험 '+insurance : '보험은 문의 때 안내해요';
+  const note = insurance==='포함' ? '기본 보험이 포함된 요금이에요.' :
+    insurance==='미포함' ? '기본 보험은 별도예요.' : cover+'.';
+  const contact = shop+' '+phone;
+  const first = place+' '+label+', '+price;
+  const short = [first+'이에요.',note,contact].join('\n');
+  const specs = [car.maker,model,vintage,fuel,seat].filter(Boolean).join(' · ');
+  const fees = rates.map((v,i)=>v && rate(i)+', '+cover).filter(Boolean).join('\n');
+  const ageLine = age ? '만 '+age+'세부터 운전할 수 있어요.' : '';
+  const local = [first,fees,specs,ageLine,'받는 곳: '+place,contact].filter(Boolean).join('\n\n');
+  const title = place+' '+label+(monthly?' 요금은 ':' 렌트 요금은 ')+price+'이에요.';
+  const blog = [title,'요금\n'+fees,specs,ageLine,
+    '빌리는 방법\n전화로 날짜를 정하면 '+place+'에서 차를 받을 수 있어요.',contact].filter(Boolean).join('\n\n');
+  /** @param {string} s */
+  const tag = s=>s.replace(/[^가-힣A-Za-z0-9]/g,'');
+  const tags = ['#'+tag(place)+'렌트카','#'+tag(model)+'렌트',monthly?'#월렌트':'#'+tag(kind||fuel||seat||'차량')+'렌트'];
+  const details = [seat,fuel,'받는 곳: '+place].filter(Boolean).join(' · ');
+  const instagram = [first+'이에요.',details,note,contact,'',tags.join(' ')].join('\n');
+  return {posts:[short,local,blog,instagram],label,price,cover};
+}
+// 화면
+/** @param {string} id */
+function el(id) {
+  const node=document.getElementById(id);
+  if (!node) throw new Error('화면을 준비하지 못했어요.');
+  return node;
+}
+const picker=el('file'), selectNode=el('cars'), sampleCanvas=el('sample');
+if (!(picker instanceof HTMLInputElement && selectNode instanceof HTMLSelectElement && sampleCanvas instanceof HTMLCanvasElement)) {
+  throw new Error('차량 선택 화면을 준비하지 못했어요.');
+}
+const chooser=selectNode;
+const sizes = [[1200,630],[1080,1080],[1080,1920]];
+const channels = ['카카오톡','당근','블로그','인스타그램'];
+/** @typedef {ReturnType<typeof readRows>['cars'][number]} Car */
+/** @type {Car} */
+const example = {
+  number:1,model:'카니발',maker:'기아',place:displayPlace('제주 제주시'),year:'2023',fuel:'디젤',seats:'9',
+  shop:'예시렌터카',phone:'064-000-0000',age:'26',insurance:'포함',rates:['','120000','','']
+};
+
+/** @param {CanvasRenderingContext2D} ctx @param {number} x @param {number} y @param {number} scale */
+function illustration(ctx,x,y,scale) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  /** @param {string} d @param {string} color */
+  function path(d,color) {
+    ctx.fillStyle=color;
+    ctx.fill(new Path2D(d));
+  }
+  /** @param {number} x @param {number} y @param {number} r @param {string} color */
+  function circle(x,y,r,color) {
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,2*Math.PI);
+    ctx.fill();
+  }
+  circle(349,103,91,'#ffd475');
+  path('M0 191Q85 188 132 141T262 139Q327 163 375 130T560 96V240H0Z','#197467');
+  path('M0 237Q155 201 266 207T560 140V256H0Z','#39aa8d');
+  path('M0 242L560 223V285L0 258Z','#0b4039');
+  path('M55 260L172 257L128 264H43ZM297 274L410 268L358 277H264Z','#82d8b6');
+  path('M63 217L70 167Q71 155 91 152L143 144L216 90Q226 82 249 82H362Q380 83 391 101L426 151L443 158L451 215Q451 227 436 227H82Q62 227 63 217Z','#f9fff9');
+  path('M164 145L224 99Q230 95 250 95H275V144ZM286 95H332L341 144H286ZM345 95H361Q371 95 379 107L404 144H354Z','#143f41');
+  path('M71 177L120 168L106 185H68Z','#ffd475');
+  path('M412 157H441L445 181H428Z','#e9865b');
+  path('M79 211H450V225H79Z','#b7e2d1');
+  path('M251 158H271V164H251ZM331 158H351V164H331Z','#197467');
+  for (const cx of [147,374]) {
+    circle(cx,221,38,'#0b292b');
+    circle(cx,221,21,'#c3ddd7');
+    circle(cx,221,10,'#30595a');
+  }
+  ctx.restore();
+}
+
+/** @param {HTMLCanvasElement} canvas @param {Car} car @param {ReturnType<typeof makePack>} pack @param {number[]} dimensions */
+function poster(canvas,car,pack,[w,h]) {
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  if (!ctx) throw new Error('이미지를 만들 수 없는 브라우저예요.');
+  const wide=w>h, tall=h>w;
+  const ink='#f6fffb', mint='#88f1c7';
+  ctx.fillStyle='#0d3734';
+  ctx.fillRect(0,0,w,h);
+  ctx.textBaseline='middle';
+  /** @param {string} text @param {number} x @param {number} y @param {number} maxWidth @param {number} size @param {string} color */
+  const line=(text,x,y,maxWidth,size,color,weight=700)=>{
+    ctx.font=weight+' '+size+'px system-ui,sans-serif';
+    const width=ctx.measureText(text).width;
+    if (width>maxWidth) ctx.font=weight+' '+Math.floor(size*maxWidth/width)+'px system-ui,sans-serif';
+    ctx.fillStyle=color;
+    ctx.fillText(text,x,y,maxWidth);
+  };
+  const left=wide?62:72;
+  const space=w-left*2;
+  const width=wide?620:space;
+  const top=tall?205:wide?80:92;
+  line(car.place,left,top,space,wide?37:48,mint);
+  line(pack.label,left,top+(tall?165:wide?101:110),space,wide?72:88,ink,800);
+  line(pack.price,left,top+(tall?360:wide?223:235),width,wide?65:82,mint,800);
+  line(pack.cover,left,top+(tall?480:wide?308:324),width,wide?34:43,ink,500);
+  if (wide) illustration(ctx,680,224,0.93);
+  else illustration(ctx,0,tall?835:455,w/560);
+  const bottom=tall?1540:wide?498:965;
+  ctx.fillStyle='#49716b';
+  ctx.fillRect(left,bottom,space,2);
+  line(car.shop,left,bottom+(tall?97:wide?61:54),wide?600:580,wide?34:39,ink);
+  line(car.phone,tall?left:wide?696:670,bottom+(tall?198:wide?61:54),tall?space:wide?440:340,tall?70:42,ink,800);
+}
+
+/** @type {Car[]} */
+let cars=[];
+/** @type {ReturnType<typeof makePack> | undefined} */
+let pack;
+let generation=0;
+/** @param {number} index */
+function selectPost(index) {
+  if (!pack) return;
+  el('post').textContent=pack.posts[index];
+  el('feedback').textContent='';
+  Array.from(el('channels').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+}
+channels.forEach((name,i)=>{
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>selectPost(i);
+  el('channels').append(button);
+});
+
+function showCar() {
+  const car=cars[chooser.selectedIndex];
+  pack=makePack(car);
+  selectPost(0);
+  el('images').replaceChildren();
+  for (const size of sizes) {
+    const canvas=document.createElement('canvas');
+    poster(canvas,car,pack,size);
+    const link=document.createElement('a');
+    const name=size.join('×');
+    link.download='cargoro-'+car.number+'-'+size.join('x')+'.png';
+    link.href=canvas.toDataURL('image/png');
+    link.setAttribute('aria-label',name+' PNG 저장');
+    link.append(canvas,name+' ↓');
+    el('images').append(link);
+  }
+}
+
+function reset() {
+  generation++;
+  cars=[];
+  pack=undefined;
+  chooser.replaceChildren();
+  el('images').replaceChildren();
+  for (const id of ['heading','post','notice','feedback']) el(id).textContent='';
+  el('result').hidden=true;
+  el('preview').hidden=false;
+}
+/** @param {string} text */
+function message(text) {
+  const p=document.createElement('p');
+  p.textContent=text;
+  el('notice').append(p);
+}
+/** @param {ReturnType<typeof readRows>} data */
+function render(data,sample=false) {
+  cars=data.cars;
+  el('notice').replaceChildren();
+  if (data.errors.length) {
+    message('홍보 글을 만들지 못한 차량이 '+data.errors.length+'대 있어요.');
+    data.errors.forEach(message);
+  }
+  if (!cars.length) return;
+  el('heading').textContent=sample?'가상 업체의 홍보 예시':'차량 '+cars.length+'대의 홍보 글과 이미지';
+  cars.forEach((c,i)=>chooser.add(new Option(c.number+' · '+c.place+' '+c.model,String(i))));
+  showCar();
+  el('result').hidden=false;
+  el('heading').focus();
+}
+picker.onchange=async()=>{
+  const file=picker.files?.[0];
+  if (!file) return;
+  picker.value='';
+  reset();
+  el('preview').hidden=true;
+  const current=generation;
+  if (file.size>2000000) { message('2MB 이하의 CSV 파일을 읽을 수 있어요.'); return; }
+  message('차량 목록을 읽고 있어요.');
+  let bytes;
+  try { bytes=await file.arrayBuffer(); }
+  catch {
+    if (current===generation) el('notice').textContent='파일을 열지 못했어요. 다시 선택할 수 있어요.';
+    return;
+  }
+  if (current!==generation) return;
+  let data;
+  try {
+    data=readRows(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  } catch (error) {
+    el('notice').textContent=error instanceof Error && !(error instanceof TypeError) ? error.message : 'UTF-8로 저장한 CSV를 읽을 수 있어요.';
+    return;
+  }
+  render(data);
+};
+el('pick').onclick=()=>picker.click();
+chooser.onchange=showCar;
+el('example').onclick=()=>{
+  reset();
+  el('preview').hidden=true;
+  render({cars:[example],errors:[]},true);
+};
+el('clear').onclick=()=>{reset();el('pick').focus();};
+el('copy').onclick=async()=>{
+  const post=el('post'), text=post.textContent || '';
+  try {
+    await navigator.clipboard.writeText(text);
+    if (post.textContent===text) el('feedback').textContent='글을 복사했어요.';
+  } catch {
+    if (post.textContent!==text) return;
+    const range=document.createRange();
+    range.selectNodeContents(post);
+    const selection=window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    el('feedback').textContent='글을 선택했어요. 직접 복사할 수 있어요.';
+  }
+};
+el('columns').textContent=columns.join(', ');
+poster(sampleCanvas,example,makePack(example),sizes[0]);
+</script>
+</body>
+</html>

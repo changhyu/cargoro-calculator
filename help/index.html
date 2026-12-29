@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>카고로 도움말</title>
+<style>@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:400;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Regular.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:500;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Medium.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:600 800;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Bold.woff2") format("woff2")}:root{--bg-surface:#ffffff;--text-secondary:#525866;--bg-primary:#f5f6f8;--primary-color:#111315;--primary-foreground:#ffffff;--border-color:#e4e7ec;--text-primary:#111315;--focus-outline:#007a55;}html,
+body {
+	overflow-x: visible;
+}
+body {
+	background: var(--bg-surface);
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+	letter-spacing: -0.025em;
+}
+main {
+	max-width: 808px;
+	margin: auto;
+	padding: clamp(24px, 5vw, 64px) 24px;
+}
+header small {
+	font-size: 13px;
+	color: var(--text-secondary);
+	font-weight: 500;
+	display: inline-block;
+}
+header a {
+	flex: none;
+}
+h1 {
+	font-size: clamp(27px, 4vw, 40px);
+	letter-spacing: -0.055em;
+	margin: 28px 0 20px;
+	line-height: 1.35;
+}
+input {
+	width: 100%;
+	font: inherit;
+	font-size: 17px;
+	padding: 18px 20px;
+	border: none;
+	background: var(--bg-primary);
+	border-radius: 14px;
+	color: inherit;
+}
+input::placeholder {
+	color: var(--text-secondary);
+}
+nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 24px;
+}
+button {
+	font: inherit;
+	font-size: 15px;
+	padding: 10px 12px;
+	border-radius: 24px;
+	color: var(--text-secondary);
+	background: var(--bg-primary);
+}
+button[aria-pressed="true"] {
+	background: var(--primary-color);
+	color: var(--primary-foreground);
+}
+h2 {
+	margin: 36px 0 8px;
+	font-size: 20px;
+}
+details {
+	border-bottom: 1px solid var(--border-color);
+	scroll-margin: 24px;
+}
+summary {
+	display: flex;
+	justify-content: space-between;
+	gap: 18px;
+	align-items: center;
+	cursor: pointer;
+	padding: 20px 2px;
+	font-size: clamp(16px, 2vw, 18px);
+	font-weight: 500;
+	list-style: none;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary::after {
+	content: "";
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border: solid var(--text-secondary);
+	border-width: 0 1.5px 1.5px 0;
+	transform: rotate(45deg);
+	margin: 0 6px 4px;
+}
+details[open] summary::after {
+	transform: rotate(225deg);
+	margin-bottom: -4px;
+}
+details[open] summary {
+	font-weight: 700;
+}
+p {
+	line-height: 1.8;
+	color: var(--text-secondary);
+}
+details p {
+	padding: 0 22px 22px 2px;
+}
+[role="status"]:not(:empty) {
+	margin-top: 24px;
+}
+footer {
+	margin-top: 48px;
+	padding: 24px;
+	background: var(--bg-primary);
+	border-radius: 16px;
+}
+footer h2 {
+	margin: 0 0 6px;
+}
+footer a,
+details a {
+	display: inline-block;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	font-weight: 600;
+	margin-top: 6px;
+}
+header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+header strong {
+	font-size: 20px;
+}
+header a {
+	font-size: 15px;
+	font-weight: 500;
+}
+#ask {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	border-radius: 16px;
+	background: var(--bg-primary);
+	padding: 6px;
+}
+#ask input {
+	min-width: 0;
+	padding: 13px;
+}
+#ask button,
+.fields button:first-of-type {
+	background: var(--primary-color);
+	color: var(--primary-foreground);
+	flex: none;
+	border-radius: 12px;
+	font-weight: 600;
+}
+#popular {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 18px;
+}
+#popular button {
+	font-size: 14px;
+	text-align: left;
+}
+#response:not(:empty) {
+	margin-top: 20px;
+	background: var(--bg-primary);
+	border-radius: 16px;
+	padding: 20px;
+}
+#response p {
+	margin: 10px 0;
+}
+#response a,
+#related a,
+#empty:not([hidden]) {
+	display: block;
+	padding: 6px 0;
+	font-size: 15px;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+#response a:last-child {
+	font-weight: 700;
+}
+nav {
+	margin: 18px 0;
+}
+.fields label {
+	display: block;
+	margin: 14px 0;
+	font-size: 15px;
+	font-weight: 500;
+}
+.fields input,
+textarea,
+select {
+	display: block;
+	margin-top: 6px;
+	width: 100%;
+	padding: 12px;
+	font: inherit;
+	border-radius: 10px;
+	border: 1px solid var(--border-color);
+	background: var(--bg-surface);
+	color: inherit;
+}
+.fields button {
+	margin: 8px 4px 0 0;
+	font-size: 14px;
+	padding: 12px 10px;
+}
+footer .fields button {
+	background: var(--bg-surface);
+}
+#loi,
+#contact {
+	scroll-margin: 20px;
+}
+#loi:target h2,
+#contact:target h2 {
+	text-decoration: underline;
+	text-underline-offset: 6px;
+}
+@media (max-width: 480px) {
+	footer {
+		padding: 16px;
+	}
+	.fields button {
+		padding: 12px 8px;
+	}
+	#ask input {
+		font-size: 16px;
+		padding: 10px;
+	}
+	#popular {
+		gap: 5px;
+	}
+}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+body {
+	font:
+		16px / 1.5 SpoqaHanSansNeo,
+		system-ui,
+		sans-serif;
+	color: var(--text-primary);
+}
+a {
+	color: var(--text-primary);
+	text-decoration: none;
+}
+button {
+	cursor: pointer;
+	border: 1px solid
+		color-mix(in srgb, var(--text-secondary) 65%, var(--bg-surface));
+}
+:focus-visible {
+	outline: 2px solid var(--focus-outline);
+	outline-offset: 2px;
+}
+#ask {
+	border: 2px solid var(--primary-color);
+	background: var(--bg-surface);
+}
+#ask input {
+	background: var(--bg-surface);
+}
+input[type="search"] {
+	padding: 12px 16px;
+}
+details p,
+#response p {
+	white-space: pre-line;
+}
+#response button {
+	display: block;
+	margin: 10px 0;
+	background: var(--bg-surface);
+	text-align: left;
+}
+#loi a {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+fieldset {
+	border: 0;
+	min-inline-size: 0;
+	margin-top: 24px;
+}
+legend {
+	font-size: 17px;
+	font-weight: 700;
+}
+#loi label {
+	margin-top: 10px;
+}
+@media (min-width: 620px) {
+	fieldset {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 20px;
+	}
+}
+@media (max-width: 480px) {
+	.fields button {
+		padding: 11px 8px;
+		font-size: 13px;
+	}
+}
+#phone-note {
+	align-self: center;
+}
+.fields > p {
+	margin-top: 12px;
+}
+@media (max-width: 480px) {
+	.fields button:first-of-type {
+		display: block;
+		width: 100%;
+	}
+}
+</style>
+</head><body><main id="top">
+<header><strong>카고로 도움말 <small>무료 오픈 베타</small></strong><a id="calculator" href="../">무료 수익 계산기 열기 ↗</a></header>
+<h1>궁금한 내용을 도움말에서 찾아요</h1>
+<div id="controls" hidden>
+<form id="ask" data-endpoint="" autocomplete="off">
+<input id="question" aria-label="카고로에 대해 궁금한 점" placeholder="예) 기존 차량 대장 등록" maxlength="500" required>
+<button>질문하기</button></form>
+
+<div id="response" aria-live="polite"></div>
+<div id="popular"><button type="button">도입 전 준비할 자료</button><button type="button">엑셀과 CSV 파일로 등록돼요</button><button type="button">요금표에는 부가세를 포함해요</button><button type="button">배차 목록에서 예약 찾기</button><button type="button">무료 수익 계산기에 넣을 숫자</button><button type="button">도입 후 면허 정보가 맞지 않을 때</button></div>
+<h2>자주 묻는 질문</h2>
+<input type="search" aria-label="도움말 검색" placeholder="예) 배차, 면허 확인" autocomplete="off">
+<nav aria-label="질문 분류"><button type="button" data-group="" aria-pressed="true">전체</button><button type="button" data-group="가맹점" aria-pressed="false">렌터카 업체</button><button type="button" data-group="고객" aria-pressed="false">차를 빌리는 분</button></nav>
+<p role="status"></p><a id="empty" hidden href="#contact">문의 메일 작성하기</a></div>
+<section data-group="가맹점"><h2>렌터카 업체</h2>
+ <details open id="merchant-prepare" data-category="b2b" data-words="초기 준비|입점|가맹점 가입|준비물|초기 설정|도입 순서|처음 준비|입점 준비|카고로 준비|카고로를 쓰려면 뭘 준비해야 하나요?|처음 도입할 때 어떤 순서로 준비하나요?|챙기다|챙겨야|뭐부터 챙겨|챙길 것">
+ <summary>도입 전 준비할 자료</summary>
+ <p><span>차량별로 정보를 정리하면 등록할 때 바로 쓸 수 있어요.
+1. 차량별로 차량번호, 차종, 연식을 정리해요.
+2. 시간당 대여료와 일일 대여료를 정리해요.
+3. 도입 후 차량 정보를 먼저 등록해요. 그다음 대여료를 입력해요.
+‘무료로 신청하기’에서 차량 대장·요금표 등록을 신청할 수 있어요. 예약이 없는 대기 차량의 홍보 글도 신청할 수 있어요. 베타 기간에는 카고로가 차량 등록과 홍보 글 작성을 무료로 해 드려요. 홍보 글은 사장님이 확인하고 직접 올려요.</span></p>
+ </details><details open id="data-transfer" data-category="b2b" data-words="엑셀|이관|자료 이관|자료를 옮겨|다른 프로그램|파일 전달|차량 이전|엑셀 이관|차량 자료 옮겨|요금표 이관|차종 이관|자료 옮기기|차량 정보 옮기기|요금표 옮기기|차량 대장·요금표 등록|차량 대장|차량대장 등록|엑셀 등록|기존 차량 대장과 요금표도 등록해 주나요?|기존 차량 정보와 요금표를 옮겨 주나요?|기존 차량과 요금표를 무료로 이관할 수 있나요?|CSV 등록|CSV 파일|기존 차량 대장과 요금표도 무료로 등록돼요">
+ <summary>엑셀과 CSV 파일로 등록돼요</summary>
+ <p><span>차량 대장과 요금표를 새로 만들지 않아도 돼요. 베타 기간에는 카고로가 무료로 등록해 드려요.
+1. ‘무료로 신청하기’의 ‘차량 대장·요금표 등록’에서 ‘신청해요’를 고르면 신청 메일에 포함돼요.
+2. 신청 메일을 보낸 뒤 엑셀 파일이나 CSV 파일을 준비해요. 차량번호, 차종, 모델, 연식, 연료가 필요해요. 시간당 대여료와 일일 대여료도 필요해요.
+3. 파일을 보내기 전에 차를 빌린 고객의 개인정보를 꼭 지워 주세요. 이름, 연락처, 면허번호도 지워 주세요.
+4. 파일을 보내면 카고로가 등록해요. 등록이 끝나면 원본과 등록 내용을 비교해요.</span></p>
+ </details><details open id="vehicle-promotion" data-category="b2b" data-words="쉬는 차|차량 홍보|광고 대행|홍보 대행|홍보 채널|공차 홍보|쉬는 차 알리기|대신 홍보|대기 차량|대기 차량 홍보|유휴 차량|공차|대기 차량 홍보도 맡길 수 있나요?|쉬는 차도 대신 홍보해 주나요?|쉬는 차량 홍보를 맡길 수 있나요?|홍보 글은 누가 올리나요?|홍보 글 작성|홍보 글 게시|홍보 이미지|카카오톡 홍보|당근 홍보|인스타그램 홍보|블로그 홍보|올릴 글|올릴 홍보 글">
+ <summary>홍보 글은 원하는 곳에 올릴 수 있어요</summary>
+ <p><span>사장님이 확인하고 직접 올려요. 베타 기간에는 차량 한 대당 홍보 글 4개와 이미지 3장을 무료로 만들어 드려요. 글은 카카오톡, 당근, 블로그, 인스타그램용으로 하나씩 만들어요.
+1. ‘무료로 신청하기’에서 업체명과 지역 등 필수 정보를 입력해요.
+2. ‘대기 차량 홍보’에서 ‘신청해요’를 고르면 차종, 하루 요금, 문의 전화 입력란이 열려요. 문의 전화는 홍보 글에 실려요.
+3. ‘메일로 신청하기’를 누르면 메일 앱이 열려요. 차량 사진은 보유한 경우에만 첨부해요.
+4. 메일을 보내면 카고로가 홍보 글과 이미지를 만들어요.</span></p>
+ </details><details open id="vehicle-register" data-category="b2b" data-words="차량 등록|차량번호는 필수입니다|연식을 입력하세요|모델|차량번호|차종|연식|차량 등록에 어떤 정보가 필요한가요?|차량 등록에 필요한 정보는 무엇인가요?|차량 새로 올리다|차량 새로 올릴|새로 올리다|새로 올릴">
+ <summary>차량 등록에 필요한 정보</summary>
+ <p><span>도입 후 차량을 등록할 때 차량번호와 차종이 필요해요.
+1. 차량 등록 화면에서 제조사와 모델을 선택해요.
+2. 연료와 연식이 실제 차량과 맞는지 확인해요.</span></p>
+ </details><details open id="vehicle-price" data-category="b2b" data-words="가격표|요금 등록|일일 대여료는 필수입니다|시간당 대여료|부가세|요금표|요금표에 부가세도 포함하나요?|요금표는 부가세를 포함해서 준비하나요?">
+ <summary>요금표에는 부가세를 포함해요</summary>
+ <p><span>도입 후 차량별로 시간당 요금과 하루 요금을 따로 정해요.
+차량 등록 화면의 ‘대여료 정보’에서 ‘시간당 대여료’와 ‘일일 대여료’에 부가세를 포함한 금액을 입력해요.</span></p>
+ </details><details open id="dispatch-list" data-category="b2b" data-words="배차 예약 내역이 없습니다|배차예정|배차완료|출고|배차|배차 목록|배차 목록에 예약이 안 보여요.|배차 목록에서 예약이 안 보이면 어떻게 하나요?">
+ <summary>배차 목록에서 예약 찾기</summary>
+ <p><span>도입 후 ‘출고’에서 배차 목록 전체를 볼 수 있어요.
+1. ‘배차’ 탭의 ‘출고’에서 ‘모두 보기’를 선택해요.
+2. 날짜와 검색 조건을 확인해요.
+3. ‘검색’을 누르면 조건에 맞는 예약이 보여요.
+4. 예약을 열면 자세한 내용이 보여요.</span></p>
+ </details><details open id="calculator-start" data-category="b2b" data-words="계산기|수익계산|가동률|렌터카|예시 숫자|수익 계산기|예시 숫자로 보기|무료 수익 계산기에 뭘 입력하나요?|무료 수익 계산기에 무엇을 넣나요?">
+ <summary>무료 수익 계산기에 넣을 숫자</summary>
+ <p><span>자료가 없어도 ‘예시 숫자로 보기’를 누르면 예시 결과가 보여요.
+1. 첫 칸에는 보유 대수를 입력해요.
+2. 두 번째 칸에는 차량 한 대당 한 달에 예약이 빈 날이 며칠인지 입력해요.
+3. 세 번째 칸에는 하루 평균 대여료를 입력해요.
+4. 마지막 두 칸에는 같은 예약 채널의 수치를 입력해요.</span></p>
+ </details><details open id="calculator-input" data-category="technical" data-words="입력 오류|계산 안됨|계산안돼요|15자리 이하의 정수|번째 입력란|계산기 입력 오류|계산기 오류|줄표|–|계산 결과가 줄표로만 보여요|계산 결과에 ‘–’만 보여요.|계산 결과가 줄표로만 보여요.|작대기|작대기만|계산 결과에 ‘–’만 보여요">
+ <summary>계산 결과에 ‘—’만 보여요</summary>
+ <p><span>다섯 칸에 숫자를 올바르게 입력하면 계산 결과가 보여요.
+1. 단위와 기호를 빼고 숫자만 입력해요.
+2. 두 번째와 다섯 번째 칸은 소수점 아래 네 자리까지 쓸 수 있어요.
+3. 나머지 칸에는 정수만 쓸 수 있어요.</span></p>
+ </details><details open id="calculator-copy" data-category="technical" data-words="복사 안됨|클립보드|결과를 직접 선택해 복사해 주세요|결과 복사|복사|계산 결과 복사|계산 결과가 복사되지 않아요.|계산 결과를 복사할 수 없어요.">
+ <summary>계산 결과가 복사되지 않아요</summary>
+ <p><span>‘결과 복사하기’가 작동하지 않으면 직접 복사할 수 있어요.
+1. 다섯 칸에 숫자가 맞게 들어갔는지 확인해요.
+2. ‘결과 복사하기’를 눌러요.
+3. 복사가 안 되면 결과를 직접 선택해 복사해요.</span></p>
+ </details><details open id="letter-of-intent" data-category="b2b" data-words="도입 의향서|신청 방법|LOI|신청 후|계약 의무|의향서 신청 후|도입의향서|도입 상담|도입 상담 신청|도입의향서는 어떻게 신청하나요|도입 상담은 어떻게 신청하나요?|도입의향서는 어떻게 신청하나요?|무료로 신청하기|무료 신청|상담 신청하면 계약|상담 신청 후 계약">
+ <summary>도입 상담은 메일로 신청해요</summary>
+ <p><span>상담을 신청해도 계약이 되지는 않아요.
+‘무료로 신청하기’에서 다음 순서로 진행해요.
+1. 업체명, 담당자 이름, 지역, 보유 차량 대수를 입력해요.
+2. ‘메일로 신청하기’를 누르면 작성한 내용이 메일 앱에 보여요.
+3. 내용을 확인하고 메일 앱에서 직접 보내야 신청이 끝나요.
+4. 보낸편지함에서 네 항목이 모두 들어갔는지 확인해요.</span> <a href="#loi">무료로 신청하기</a></p>
+ </details><details open id="booking-readiness" data-category="b2b" data-words="손님 예약 언제 돼요|손님 예약|고객 예약 언제 열리나요|예약 오픈|예약 언제부터|손님 예약 가능해요">
+ <summary>손님 예약은 준비하고 있어요</summary>
+ <p><span>열리면 알려드릴게요.</span></p>
+ </details><details open id="existing-software" data-category="b2b" data-words="지금 쓰는 프로그램도 같이 쓸 수 있나요?|기존 프로그램|프로그램 병행|기존 프로그램 같이 사용|다른 프로그램과 함께">
+ <summary>지금 쓰는 프로그램은 그대로 써도 돼요</summary>
+ <p><span>카고로와 함께 쓸 수 있어요.</span></p>
+ </details><details open id="beta-free" data-category="b2b" data-words="베타 무료인가요|베타 기간 무료|베타 이용료|입점비 있나요|무료 베타|베타 가격|돈 안 드는|돈 하나도 안 드는|돈 안 들어">
+ <summary>베타 기간에는 무료예요</summary>
+ <p><span>입점비와 중개 수수료가 없어요. 유료로 바뀌기 전에 가격을 먼저 알려드려요.</span></p>
+ </details></section><section data-group="고객"><h2>차를 빌리는 분</h2>
+ <details open id="electronic-signature" data-category="technical" data-words="전자 계약|자필 서명을 진행해주세요|서명인 성함을 입력해주세요|픽업 전 서명|전자계약서에 어떻게 서명하나요?|전자계약서에는 어떻게 서명하나요?|전자계약서 사인|전자계약서 서명">
+ <summary>전자계약서 서명 순서</summary>
+ <p><span>카고로를 도입한 업체에서는 차를 받기 전에 서명해요.
+1. ‘전자 계약서 서명’ 화면에서 계약 내용을 확인해요.
+2. ‘서명인 성함’에 이름을 적어요.
+3. 직접 서명해요. 잘못 썼다면 ‘초기화’를 눌러 다시 서명해요.</span></p>
+ </details><details open id="license-check" data-category="license_account" data-words="면허인증|운전 면허|도로교통공단 정보와 맞지 않아요|RCD007|RCD006|면허 확인|면허증 정보|도입 후 면허 정보가 맞지 않으면 어떻게 하나요?|도입 후 면허 확인에서 정보가 맞지 않으면 어떻게 하나요?">
+ <summary>도입 후 면허 정보가 맞지 않을 때</summary>
+ <p><span>운전면허증과 다른 내용은 다시 입력해요. 유효기간이 지났다면 면허를 갱신한 뒤 다시 시도해요.</span></p>
+ </details></section>
+<div id="loi">
+<h2>무료로 신청하기</h2>
+<p>메일로 신청돼요. 계약이 아니라 상담 신청이에요.</p>
+<p>받는 주소 <a href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a></p>
+<noscript>업체명, 담당자 이름, 지역, 보유 차량 대수를 위 주소로 보내면 상담을 신청할 수 있어요.</noscript>
+<div class="fields" hidden>
+<fieldset><legend>필수 정보</legend>
+<label>업체명<input required maxlength="50" autocomplete="off"></label>
+<label>담당자 이름<input required maxlength="40" autocomplete="off"></label>
+<label>지역<input required maxlength="50" autocomplete="off"></label>
+<label>보유 차량 대수<input required maxlength="10" inputmode="numeric" autocomplete="off"></label>
+</fieldset>
+<fieldset><legend>선택 사항</legend>
+<label>차량 대장·요금표 등록 (선택)<select data-label="차량 대장·요금표 등록" autocomplete="off"><option value="">선택 안 함</option><option>신청해요</option><option>신청하지 않아요</option></select></label>
+<label>대기 차량 홍보 (선택)<select id="promote" data-label="대기 차량 홍보" autocomplete="off"><option value="">선택 안 함</option><option>신청해요</option><option>신청하지 않아요</option></select></label>
+</fieldset>
+<div id="promotion"></div>
+<template id="promotion-fields"><fieldset>
+<legend>홍보에 필요한 정보</legend>
+<label>홍보할 차종<input required maxlength="50" autocomplete="off"></label>
+<label>하루 요금<input required maxlength="30" autocomplete="off"></label>
+<label>문의 전화<input type="tel" required maxlength="30" autocomplete="off" aria-describedby="phone-note"></label>
+<p id="phone-note">이 번호가 홍보 글에 실려요.</p>
+</fieldset></template>
+<p>메일 앱이 열리면 직접 보내야 신청이 접수돼요.</p>
+</div>
+</div>
+<footer id="contact">
+<h2>고객센터 문의</h2>
+<p>문의 이메일 <a id="email" href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a></p>
+<div class="fields" hidden>
+<label>문의 주제<select autocomplete="off">
+<option value="b2b">도입 상담</option>
+
+<option value="license_account">계정·운전면허</option>
+<option value="technical">이용 중 오류</option>
+</select></label>
+<label>문의 내용<textarea maxlength="500" rows="4" autocomplete="off" placeholder="예) 배차 목록에 예약이 안 보여요."></textarea></label>
+<div id="related" aria-live="polite"></div>
+<p>메일 앱이 열리면 직접 보내야 문의가 접수돼요.</p>
+</div>
+</footer>
+
+</main><script defer src="./help.js?v=b1453501ba32b7522e40554b06da2288ba05808974d037b15086bcd360d712bd"></script></body></html>

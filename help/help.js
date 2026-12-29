@@ -183,7 +183,7 @@ function show(text, refs, kind) {
 	output.append(link("#" + id, refs[0].question));
 	output.dataset.faq = id;
 	if (id.startsWith("calculator-"))
-		output.append(link(calculator, "무료 수익 계산기 열기"));
+		output.append(link(calculator, "무료 매출 계산기 열기"));
 	else if (refs[0].group === "가맹점")
 		output.append(link("#loi", "무료로 신청하기"));
 	else output.append(link("#contact", "문의 메일 작성하기"));

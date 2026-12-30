@@ -10,10 +10,21 @@ const root=path.resolve(__dirname,'..');
 const promo=read(path.join(root,'promo/index.html'));
 const calc=read(path.join(root,'index.html'));
 
+test('promo description and metadata match the four required fields',()=>{
+  const form=promo.match(/<form id="manual"[^>]*>(.*?)<\/form>/s)?.[1];
+  assert.ok(form);
+  const required=[...form.matchAll(/<(?:input|select|textarea)\b[^>]*\srequired\b[^>]*>/g)]
+    .map(([tag])=>tag.match(/name="([^"]+)"/)?.[1]);
+  assert.deepEqual(required,['차종','지역','업체상호','문의전화']);
+  const count=['영','한','두','세','네'][required.length];
+  const description=count+' 칸만 채우면 카카오톡, 당근, 블로그, 인스타그램 글과 이미지 3장이 만들어져요.';
+  assert.ok(promo.includes('<p class="lead">'+description+'</p>'));
+  assert.ok(promo.includes('<meta name="description" content="'+description+'">'));
+});
+
 test('promo introduction and preview use approved sample data',()=>{
   assert.ok(promo.includes('<title>차량 홍보 글 만들기 | 카고로</title>'));
   assert.ok(promo.includes('<h1>홍보 글과 이미지가<br>바로 나와요</h1>'));
-  assert.ok(promo.includes('차종과 지역, 연락처만 넣으면 카카오톡, 당근, 블로그, 인스타그램 글과 이미지 3장이 만들어져요.'));
   assert.doesNotMatch(promo,/eyebrow|가상 업체|가상렌터카|064-000-0000/);
   assert.match(promo,/placeholder="우리동네렌터카"/);
   const script=promo.split('<script>')[1];
@@ -67,6 +78,14 @@ test('embed adds shared navigation and footer only to output and rejects missing
     }
     const footer=page.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
     assert.ok(footer);
+    assert.ok(footer.endsWith('<small>무료 베타에서는 홍보 도구, 매출 계산기, 관리 화면 체험을 제공해요. 다른 기능은 순서대로 열어요.</small>'));
+    const mobile=page.split('<style id="site-style">')[1].split('</style>')[0].split('@media(max-width:800px)')[1];
+    assert.ok(mobile.includes('header{display:grid;align-items:start;grid-template-columns:minmax(0,1fr)}'));
+    assert.ok(mobile.includes('.brand,.site-menu{grid-area:1/1}'));
+    assert.ok(mobile.includes('.site-menu summary{width:fit-content;margin-left:auto}'));
+    assert.doesNotMatch(mobile,/\.site-menu\[open\]/);
+    assert.ok(mobile.includes('.site-footer{flex-direction:column;align-items:flex-start}'));
+    assert.ok(mobile.includes('.site-footer a{padding-inline:0}'));
     for(const text of ['카고로 운영자','cargoro.bpo@gmail.com','href="/legal/terms">이용약관','href="/legal/privacy">개인정보 처리방침','href="/help/#contact">고객센터 문의'])
       assert.ok(footer.includes(text));
     const stripped=page.replace(/<style id="site-style">.*?<\/style>\n/s,'')

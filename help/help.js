@@ -17,8 +17,23 @@ const items = [...document.querySelectorAll("details")].map((element) => {
 		words: normalize(element.textContent + element.dataset.words),
 	};
 });
+const fullQuestion = (query) => normalize(query).replace(/[?.!]+$/u, "");
+const reservationQuestion =
+	/^예약(?:은|이|을|도)?(?:방법|어떻게(?:하나요|해요)|할수있(?:나요|어요)|언제(?:부터)?|(?:언제(?:부터)?)?(?:돼요|되나요|가능(?:해요|한가요)|받아요|받나요))?$/u;
+const feeQuestion =
+	/^(?:수수료|요금|이용료|입점비)(?:은|는|이|가|을|를|도)?(?:있(?:나요|어요)|얼마(?:예요|인가요)|(?:좀)?알려주세요|무료(?:예요|인가요))?$/u;
+const paymentQuestion = /^돈을?내야(?:하나요|해요)$/u;
+function betaAnswer(query) {
+	if (!document.querySelector("#ask[data-beta]")) return;
+	const text = fullQuestion(query);
+	if (reservationQuestion.test(text))
+		return items.find((item) => item.id === "booking-readiness");
+	if (feeQuestion.test(text) || paymentQuestion.test(text))
+		return items.find((item) => item.id === "beta-free");
+}
 function update(active) {
 	const query = normalize(input.value);
+	const answer = betaAnswer(query);
 	for (const button of filters)
 		button.setAttribute("aria-pressed", String(button === active));
 	let count = 0;
@@ -27,10 +42,11 @@ function update(active) {
 		const shared = readiness && query && active.dataset.group === "가맹점";
 		element.hidden =
 			(active !== filters[0] && group !== active.dataset.group && !shared) ||
-			!words.includes(query);
+			(answer?.element !== element && !words.includes(query));
 		if (element.hidden) continue;
 		count++;
 		if (
+			answer?.element === element ||
 			(readiness && (query || active !== filters[0])) ||
 			(query && keywords.some((word) => normalize(word) === query))
 		)
@@ -235,7 +251,29 @@ async function ask(raw) {
 		);
 		return;
 	}
+	const beta = betaAnswer(question);
+	if (beta && Array.from(question).length <= 500) {
+		showLocal(beta);
+		return;
+	}
 	if (!question || Array.from(question).length > 500 || sensitive.test(text)) {
+		show("이 내용은 아래에서 메일로 문의할 수 있어요.", [], "handoff");
+		return;
+	}
+	if (
+		askForm.hasAttribute("data-beta") &&
+		/예약|요금(?!표)|이용료|입점비|돈을?내/u.test(text)
+	) {
+		const full = fullQuestion(question);
+		const known = items.find((item) =>
+			[item.question, ...item.keywords].some(
+				(term) => fullQuestion(term) === full,
+			),
+		);
+		if (known) {
+			showLocal(known);
+			return;
+		}
 		show("이 내용은 아래에서 메일로 문의할 수 있어요.", [], "handoff");
 		return;
 	}
@@ -346,7 +384,11 @@ for (const button of document.querySelectorAll("#popular button")) {
 	});
 }
 
-const email = document.getElementById("email").textContent;
+const email = "cargoro.bpo@gmail.com";
+for (const anchor of document.querySelectorAll("#email, #consult-email")) {
+	anchor.textContent = email;
+	anchor.href = "mailto:" + email;
+}
 const category = document.querySelector("#contact select");
 const bodyInput = document.querySelector("#contact textarea");
 const related = document.getElementById("related");
@@ -401,8 +443,12 @@ for (const fields of document.querySelectorAll(".fields")) {
 					.slice(0, 40)
 					.join("")
 					.replace(/[?？\s]+$/u, "") || "일반 문의";
+		const topic =
+			category.value === "billing_refund"
+				? "요금"
+				: category.selectedOptions[0].label;
 		const subject =
-			"[카고로 문의/" + (loi ? "b2b" : category.value) + "] " + summary;
+			(loi ? "[카고로 문의] " : "[카고로 문의/" + topic + "] ") + summary;
 		return { subject, body };
 	};
 	function action(label, run) {

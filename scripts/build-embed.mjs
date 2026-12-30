@@ -19,7 +19,8 @@ const menu=[
 ];
 const footer='<footer class="site-footer">카고로 운영자 <a href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a>'+
   '<a href="/legal/terms">이용약관</a><a href="/legal/privacy">개인정보 처리방침</a>'+
-  '<a href="/help/#contact">고객센터 문의</a></footer>';
+  '<a href="/help/#contact">고객센터 문의</a>'+
+  '<small>무료 베타에서는 홍보 도구, 매출 계산기, 관리 화면 체험을 제공해요. 다른 기능은 순서대로 열어요.</small></footer>';
 const style=String.raw`<style id="site-style">
 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .site-links,.site-footer{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;font-size:15px}
@@ -29,12 +30,17 @@ header{display:flex;align-items:center;justify-content:space-between;flex-wrap:w
 .site-menu{display:none;padding:0;border:0}
 .site-menu summary{display:list-item;cursor:pointer;text-align:right;line-height:28px}
 .site-footer{border-top:1px solid var(--line);margin-top:32px;padding-top:16px;color:var(--muted)}
+.site-footer small{width:100%;margin-top:4px;font-size:13px}
 @media(max-width:800px){
+  header{display:grid;align-items:start;grid-template-columns:minmax(0,1fr)}
+  .brand,.site-menu{grid-area:1/1}
+  .brand{justify-self:start;z-index:1}
   header>.site-links{display:none}
-  .site-menu{display:block;margin-left:auto}
-  .site-menu[open]{flex-basis:100%}
+  .site-menu{display:block;width:100%}
   .site-menu summary{width:fit-content;margin-left:auto}
   .site-links{flex-direction:column;align-items:stretch}
+  .site-footer{flex-direction:column;align-items:flex-start}
+  .site-footer a{padding-inline:0}
 }
 </style>`;
 

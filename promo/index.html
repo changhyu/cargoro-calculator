@@ -118,15 +118,19 @@ button,select{padding:10px 12px}
 </section>
 <details>
 <summary>CSV 파일 형식과 필수 항목</summary>
-<p>카고로 홍보용 CSV는 UTF-8 형식으로 최대 2MB, 차량 1,000대까지 읽을 수 있어요. 차종, 지역, 일요금원, 업체상호, 문의전화가 있는 차량만 글이 나와요.</p>
-<p>아래 15개 열이 순서대로 들어가요. 차량번호나 고객 정보가 들어갈 별도 열은 받지 않아요.</p>
-<p id="columns"></p>
-<p>예약 날짜는 파일에 없어서 표시하지 않아요. 사진 주소는 열지 않고 요금과 차량 정보로 이미지를 만들어요.</p>
+<p>카고로 홍보용 CSV는 UTF-8 형식으로 최대 2MB, 차량 1,000대까지 읽을 수 있어요. 차종, 지역, 업체상호, 문의전화가 있는 차량만 글이 나와요.</p>
+<p>열은 아래 순서대로 들어가요. 차량번호나 고객 정보가 들어갈 별도 열은 받지 않아요.</p>
+<h3>기본 15개 열</h3><p id="columns"></p>
+<h3>대기 차량 파일에 더 들어가는 6개 열</h3><p id="extra"></p>
+<p>파일의 시간·일·주·월 요금은 글에 쓰지 않아요. 대기 차량 파일에 기간 대여료가 있으면 그 금액만 나와요. 사진 주소는 열지 않고 차량 정보로 이미지를 만들어요.</p>
 </details>
 </main>
 <script>
 'use strict';
 const columns = '제조사,차종,연식,연료,승차정원,시간요금원,일요금원,주요금원,월요금원,업체상호,문의전화,기본보험포함,최소운전나이,차량사진URL,지역'.split(',');
+const extra = ['지점명','대기시작일','대기종료일','기간대여료원','기간할인율','차량상세URL'];
+const waitingColumns = columns.concat(extra);
+const formatError = '카고로 홍보용 CSV의 열 개수나 순서가 맞지 않아요. 차량번호와 고객 정보가 없는 파일만 읽을 수 있어요.';
 const fuels = new Map(Object.entries({
   GASOLINE:'휘발유', DIESEL:'디젤', ELECTRIC:'전기차', HYBRID:'하이브리드',
   PLUG_IN_HYBRID:'플러그인 하이브리드', HYDROGEN:'수소차', LPG:'LPG'
@@ -148,7 +152,7 @@ function parseCSV(text) {
       row.push(field.trim());
       field = '';
       closed = false;
-      if (row.length > columns.length) throw new Error('홍보용 15개 열만 읽을 수 있어요. 차량번호와 고객 정보 열은 제외돼요.');
+      if (row.length > waitingColumns.length) throw new Error(formatError);
       if (c === '\n') {
         if (row.length > 1 || row[0]) rows.push(row);
         if (rows.length > 1001) throw new Error('차량 1,000대까지 한 번에 읽을 수 있어요.');
@@ -167,16 +171,33 @@ function parseCSV(text) {
 /** @param {string[][]} rows */
 function mapColumns(rows) {
   const header = rows.shift();
-  if (!header || header.length !== columns.length || columns.some((key,i)=>key !== header[i]) ||
-      rows.some(row=>row.length !== columns.length)) {
-    throw new Error('카고로 홍보용 CSV의 15개 열과 순서가 맞지 않아요. 차량번호와 고객 정보가 없는 파일만 읽을 수 있어요.');
-  }
+  const keys=[columns,waitingColumns].find(list=>list.length===header?.length &&
+    list.every((key,i)=>key===header[i]));
+  if (!keys || rows.some(row=>row.length!==keys.length)) throw new Error(formatError);
   if (!rows.length) throw new Error('차량 정보가 비어 있어요.');
-  return rows.map(row=>Object.fromEntries(columns.map((key,i)=>{
-    let value=row[i].normalize('NFKC').replace(/[\t\n ]+/g,' ');
-    if (key.endsWith('요금원') && /^[1-9]\d{0,2}(,\d{3}){1,3}$/.test(value)) value=value.replaceAll(',','');
-    return [key,value];
-  })));
+  return rows.map(row=>Object.fromEntries(keys.map((key,i)=>
+    [key,row[i].normalize('NFKC').replace(/[\t\n ]+/g,' ')])));
+}
+
+const dayMs=86400000;
+function koreanToday(now=Date.now()) {
+  return new Date(now+9*3600000).toISOString().slice(0,10);
+}
+
+/** @param {string} date */
+function validDate(date) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0,10)===date;
+}
+
+/** @param {string} start @param {string} end */
+function period(start,end) {
+  const month=Number(start.slice(5,7));
+  const until=Number(end.slice(5,7));
+  const first=month+'월 '+Number(start.slice(8))+'일';
+  const last=(month===until?'':until+'월 ')+Number(end.slice(8))+'일';
+  return start===end ? {text:first+' 하루',short:first} :
+    {text:first+'부터 '+last+'까지',short:first+'~'+last};
 }
 
 /** @param {string} value @param {number} limit */
@@ -187,9 +208,11 @@ function safeLabel(value,limit) {
     !/\d{4}[-.]\d{1,2}[-.]\d{1,2}/.test(value);
 }
 
-/** @param {Record<string,string>} r @param {string} place */
-function validate(r,place) {
-  const missing = ['차종','지역','일요금원','업체상호','문의전화'].filter(k=>!r[k]);
+/** @param {Record<string,string>} r @param {string} place @param {string} today */
+function validate(r,place,today) {
+  const required = ['차종','지역','업체상호','문의전화'];
+  if ('대기시작일' in r) required.push('대기시작일','대기종료일');
+  const missing=required.filter(k=>!r[k]);
   if (missing.length) return missing.join(', ')+' 항목이 비어 있어요.';
   const invalid = [];
   for (const key of ['제조사','차종','업체상호']) {
@@ -197,8 +220,14 @@ function validate(r,place) {
   }
   if (!place) invalid.push('지역');
   if (!/^(?:0\d{1,2}[- ]?\d{3,4}[- ]?\d{4}|1[568]\d{2}[- ]?\d{4})$/.test(r.문의전화)) invalid.push('문의전화');
-  for (const key of ['시간요금원','일요금원','주요금원','월요금원']) {
-    if (r[key] && !/^[1-9]\d{0,11}$/.test(r[key])) invalid.push(key);
+  if (r.대기시작일) {
+    const start=r.대기시작일, end=r.대기종료일;
+    if (!validDate(start) || !validDate(end) || end<start || Date.parse(end)-Date.parse(start)>=14*dayMs) {
+      invalid.push('대기 기간');
+    } else if (start<today) return '대기 시작일이 지났어요. 새 파일에서 다시 만들 수 있어요.';
+    if (r.기간대여료원 && !/^[1-9]\d*$/.test(r.기간대여료원)) invalid.push('기간대여료원');
+    const url=r.차량상세URL;
+    if (url && (!/^https:\/\/[^\s/<>"'\\]+[^\s<>"'\\]*$/i.test(url) || !URL.canParse(url))) invalid.push('차량상세URL');
   }
   if (r.연료 && !fuels.has(r.연료)) invalid.push('연료');
   if (r.연식 && !/^(19|20)\d\d$/.test(r.연식)) invalid.push('연식');
@@ -245,57 +274,76 @@ function displayPlace(region) {
 }
 
 /** @param {string} text */
-function readRows(text) {
+function readRows(text,today=koreanToday()) {
   const cars = [], errors = [];
-  for (const [i,r] of mapColumns(parseCSV(text)).entries()) {
+  const rows=mapColumns(parseCSV(text));
+  const waiting='대기시작일' in rows[0];
+  for (const [i,r] of rows.entries()) {
     const privateData=Object.entries(r).some(([key,value])=>{
       const compact=value.replace(/[\s.,()"_'-]/g,'');
       return /\d{2,3}[가-힣]\d{4}|고객|차량번호|소속ID|지점ID|연락처|@/i.test(compact) ||
-        (key!=='문의전화' && !key.endsWith('요금원') && /01[016789]\d{7,8}/.test(compact));
+        (key==='지점명' && /0\d{8,10}/.test(compact)) ||
+        (!key.endsWith('요금원') && !['문의전화','대기시작일','대기종료일','기간대여료원','기간할인율','차량상세URL','차량사진URL'].includes(key) && /01[016789]\d{7,8}/.test(compact));
     });
     if (privateData) throw new Error('차량번호나 고객 정보로 보이는 값이 있어 파일을 열지 않았어요.');
     const place=displayPlace(r.지역);
-    const error = validate(r,place);
-    if (error) { errors.push((i+1)+'번째 차량 · '+error); continue; }
+    const error = validate(r,place,today);
+    if (error) { errors.push((i+1)+(waiting?'번째 줄 · ':'번째 차량 · ')+error); continue; }
     cars.push({
       number:i+1, model:r.차종, maker:r.제조사, place, year:r.연식, fuel:fuels.get(r.연료),
       seats:r.승차정원, shop:r.업체상호, phone:r.문의전화, age:r.최소운전나이, insurance:r.기본보험포함,
-      rates:[r.시간요금원,r.일요금원,r.주요금원,r.월요금원]
+      dates:r.대기시작일 ? period(r.대기시작일,r.대기종료일) : undefined,
+      amount:r.기간대여료원 || '', url:r.차량상세URL || ''
     });
   }
-  return {cars,errors};
+  const heading=(waiting?'대기 기간 '+cars.length+'건':'차량 '+cars.length+'대')+'의 홍보 글과 이미지';
+  const errorHeading=waiting ? '홍보 글을 만들지 못한 기간이 '+errors.length+'건 있어요.' :
+    '홍보 글을 만들지 못한 차량이 '+errors.length+'대 있어요.';
+  return {cars,errors,heading,errorHeading};
 }
 
 /** @param {Car} car */
 function makePack(car) {
-  const {model,place,year,fuel,seats,shop,phone,age,insurance,rates} = car;
-  const monthly = Boolean(rates[3]);
-  const seat = seats ? seats+'인승' : '';
-  const kind = monthly ? '월렌트' : fuel==='전기차' ? '전기차' : Number(seats)>=9 ? seat : '';
-  const vintage = year ? year+'년식' : '';
-  const label = [!kind && vintage,model,kind].filter(Boolean).join(' ');
-  /** @param {number} i */
-  const rate = i=>['한 시간','하루','일주일','한 달'][i]+' '+Number(rates[i]).toLocaleString('ko-KR')+'원';
-  const price = rate(monthly?3:1);
-  const cover = insurance ? '기본 보험 '+insurance : '보험은 문의 때 안내해요';
-  const note = insurance==='포함' ? '기본 보험이 포함된 요금이에요.' :
-    insurance==='미포함' ? '기본 보험은 별도예요.' : cover+'.';
-  const contact = shop+' '+phone;
-  const first = place+' '+label+', '+price;
-  const short = [first+'이에요.',note,contact].join('\n');
-  const specs = [car.maker,model,vintage,fuel,seat].filter(Boolean).join(' · ');
-  const fees = rates.map((v,i)=>v && rate(i)+', '+cover).filter(Boolean).join('\n');
-  const ageLine = age ? '만 '+age+'세부터 운전할 수 있어요.' : '';
-  const local = [first,fees,specs,ageLine,'받는 곳: '+place,contact].filter(Boolean).join('\n\n');
-  const title = place+' '+label+(monthly?' 요금은 ':' 렌트 요금은 ')+price+'이에요.';
-  const blog = [title,'요금\n'+fees,specs,ageLine,
-    '빌리는 방법\n전화로 날짜를 정하면 '+place+'에서 차를 받을 수 있어요.',contact].filter(Boolean).join('\n\n');
+  const {model,place,year,fuel,seats,shop,phone,age,insurance,dates,amount,url}=car;
+  const seat=seats ? seats+'인승' : '';
+  const kind=fuel==='전기차' ? fuel : Number(seats)>=9 ? seat : '';
+  const vintage=year ? year+'년식' : '';
+  const label=[!kind && vintage,model,kind].filter(Boolean).join(' ');
+  const price=amount ? BigInt(amount).toLocaleString('ko-KR')+'원' : '';
+  const fee=price ? '이 기간을 모두 빌리면 '+price+'이에요. 부가세가 포함된 금액이에요.' : '요금은 전화로 안내해요.';
+  const note=insurance==='포함' ? '기본 보험이 포함돼요.' :
+    insurance==='미포함' ? '기본 보험은 별도예요.' : '보험은 전화로 안내해요.';
+  const cover=insurance ? '기본 보험 '+(insurance==='포함'?'포함':'별도') : '';
+  const contact=shop+' '+phone;
+  const first=place+' '+label+' 렌트';
+  const periodLine=dates && dates.text+' 비어 있어요.';
+  const specs=[car.maker,model,vintage,fuel,seat].filter(Boolean).join(' · ');
+  const ageLine=age ? '만 '+age+'세부터 운전할 수 있어요.' : '';
+  const pickup='받는 곳: '+place;
+  const link=url ? '차량 정보 '+url : '';
+  const how='빌리는 방법\n전화로 날짜를 정하면 '+place+'에서 차를 받을 수 있어요.';
+  /** @param {(string | undefined)[][]} groups */
+  const paragraphs=groups=>groups.map(lines=>lines.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+  const terms=[periodLine,fee,note];
+  const end=[contact,link];
   /** @param {string} s */
-  const tag = s=>s.replace(/[^가-힣A-Za-z0-9]/g,'');
-  const tags = ['#'+tag(place)+'렌트카','#'+tag(model)+'렌트',monthly?'#월렌트':'#'+tag(kind||fuel||seat||'차량')+'렌트'];
-  const details = [seat,fuel,'받는 곳: '+place].filter(Boolean).join(' · ');
-  const instagram = [first+'이에요.',details,note,contact,'',tags.join(' ')].join('\n');
-  return {posts:[short,local,blog,instagram],label,price,cover};
+  const tag=s=>s.replace(/[^가-힣A-Za-z0-9]/g,'');
+  const tags=['#'+tag(place)+'렌트카','#'+tag(model)+'렌트','#'+tag(kind||fuel||seat||'차량')+'렌트'];
+  const details=[seat,fuel,pickup].filter(Boolean).join(' · ');
+  const posts=[
+    paragraphs([[first,...terms,...end]]),
+    paragraphs([[first],terms,[specs,ageLine,pickup],end]),
+    paragraphs([[first],terms,[specs,ageLine],[how],end]),
+    paragraphs([[first,periodLine,fee,details,note,contact],[tags.join(' ')]])
+  ];
+  const highlight=dates ? dates.short : [vintage,fuel,seat].filter(v=>v && !label.includes(v)).join(' · ');
+  const caption=price ? [price,cover].filter(Boolean).join(' · ') : cover || note;
+  return {posts,label,highlight,caption};
+}
+
+/** @param {Car} car */
+function optionLabel(car) {
+  return car.number+' · '+car.place+' '+car.model+(car.dates?' · '+car.dates.short:'');
 }
 // 화면
 /** @param {string} id */
@@ -312,11 +360,13 @@ const chooser=selectNode;
 const sizes = [[1200,630],[1080,1080],[1080,1920]];
 const channels = ['카카오톡','당근','블로그','인스타그램'];
 /** @typedef {ReturnType<typeof readRows>['cars'][number]} Car */
-/** @type {Car} */
-const example = {
-  number:1,model:'카니발',maker:'기아',place:displayPlace('제주 제주시'),year:'2023',fuel:'디젤',seats:'9',
-  shop:'예시렌터카',phone:'064-000-0000',age:'26',insurance:'포함',rates:['','120000','','']
-};
+function example() {
+  const today=koreanToday();
+  const start=Date.parse(today)+2*dayMs;
+  const row=['기아','카니발','2023','DIESEL','9','','','','','예시렌터카','064-000-0000','포함','26','','제주 제주시',
+    '',new Date(start).toISOString().slice(0,10),new Date(start+6*dayMs).toISOString().slice(0,10),'540000','',''];
+  return readRows(waitingColumns.join(',')+'\n'+row.join(','),today);
+}
 
 /** @param {CanvasRenderingContext2D} ctx @param {number} x @param {number} y @param {number} scale */
 function illustration(ctx,x,y,scale) {
@@ -379,8 +429,8 @@ function poster(canvas,car,pack,[w,h]) {
   const top=tall?205:wide?80:92;
   line(car.place,left,top,space,wide?37:48,mint);
   line(pack.label,left,top+(tall?165:wide?101:110),space,wide?72:88,ink,800);
-  line(pack.price,left,top+(tall?360:wide?223:235),width,wide?65:82,mint,800);
-  line(pack.cover,left,top+(tall?480:wide?308:324),width,wide?34:43,ink,500);
+  line(pack.highlight,left,top+(tall?360:wide?223:235),width,wide?65:82,mint,800);
+  line(pack.caption,left,top+(tall?480:wide?308:324),width,wide?34:43,ink,500);
   const bottom=tall?1540:wide?498:965;
   // 정사각형에서는 도로의 가장 아래 점(y=285)과 구분선 사이에 6px을 둔다.
   if (wide) illustration(ctx,680,224,0.93);
@@ -449,12 +499,12 @@ function render(data,sample=false) {
   cars=data.cars;
   el('notice').replaceChildren();
   if (data.errors.length) {
-    message('홍보 글을 만들지 못한 차량이 '+data.errors.length+'대 있어요.');
+    message(data.errorHeading);
     data.errors.forEach(message);
   }
   if (!cars.length) return;
-  el('heading').textContent=sample?'가상 업체의 홍보 예시':'차량 '+cars.length+'대의 홍보 글과 이미지';
-  cars.forEach((c,i)=>chooser.add(new Option(c.number+' · '+c.place+' '+c.model,String(i))));
+  el('heading').textContent=sample?'가상 업체의 홍보 예시':data.heading;
+  cars.forEach((c,i)=>chooser.add(new Option(optionLabel(c),String(i))));
   showCar();
   el('result').hidden=false;
   el('heading').focus();
@@ -489,7 +539,7 @@ chooser.onchange=showCar;
 el('example').onclick=()=>{
   reset();
   el('preview').hidden=true;
-  render({cars:[example],errors:[]},true);
+  render(example(),true);
 };
 el('clear').onclick=()=>{reset();el('pick').focus();};
 el('copy').onclick=async()=>{
@@ -508,7 +558,9 @@ el('copy').onclick=async()=>{
   }
 };
 el('columns').textContent=columns.join(', ');
-poster(sampleCanvas,example,makePack(example),sizes[0]);
+el('extra').textContent=extra.join(', ');
+const preview=example().cars[0];
+poster(sampleCanvas,preview,makePack(preview),sizes[0]);
 </script>
 </body>
 </html>

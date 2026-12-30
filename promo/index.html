@@ -66,6 +66,7 @@ canvas{display:block;width:100%;border-radius:15px}
 figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px}
 details{border-top:1px solid var(--line);padding:20px 0}
 summary{cursor:pointer;font-weight:650}
+#sampleDownload{display:inline-block;text-decoration:none}
 details p{margin:10px 0;max-width:800px}
 #notice:not(:empty),.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
 #notice:not(:empty){border-left:4px solid #ba6525;margin-bottom:20px}
@@ -168,6 +169,8 @@ button,select{padding:10px 12px}
 <p>카고로 홍보용 CSV는 UTF-8 형식으로 최대 2MB, 차량 1,000대까지 읽을 수 있어요. 차종, 지역, 업체상호, 문의전화가 있는 차량만 글이 나와요.</p>
 <p>열은 아래 순서대로 들어가요. 차량번호나 고객 정보가 들어갈 별도 열은 받지 않아요.</p>
 <h3>기본 15개 열</h3><p id="columns"></p>
+<p id="fuelGuide"></p>
+<p><a id="sampleDownload" download="cargoro-sample.csv">견본 CSV 내려받기</a></p>
 <h3>대기 차량 파일에 더 들어가는 6개 열</h3><p id="extra"></p>
 <p>파일의 시간·일·주·월 요금은 글에 쓰지 않아요. 대기 차량 파일에 기간 대여료가 있으면 그 금액만 나와요. 사진 주소는 열지 않고 차량 정보로 이미지를 만들어요.</p>
 </details>
@@ -182,6 +185,32 @@ const fuels = new Map(Object.entries({
   GASOLINE:'휘발유', DIESEL:'디젤', ELECTRIC:'전기차', HYBRID:'하이브리드',
   PLUG_IN_HYBRID:'플러그인 하이브리드', HYDROGEN:'수소차', LPG:'LPG'
 }));
+
+const fuelNames=Array.from(fuels.values()).join(', ');
+const fuelCodes=new Map([
+  ['가솔린','GASOLINE'],['경유','DIESEL'],['전기','ELECTRIC'],['수소','HYDROGEN']
+]);
+for (const [code,label] of fuels) {
+  fuelCodes.set(code,code);
+  fuelCodes.set(label,code);
+  fuelCodes.set(label.replaceAll(' ',''),code);
+}
+
+/** @param {string} value */
+function resolveFuel(value) {
+  const code=fuelCodes.get(value.trim().toUpperCase());
+  return code ? fuels.get(code) : undefined;
+}
+
+function sampleCSV() {
+  const shop={업체상호:'가상렌터카',문의전화:'02-000-0000',지역:'서울 강서구'};
+  /** @type {Record<string,string|undefined>[]} */
+  const rows=[
+    {...shop,차종:'아반떼',연식:'2024',연료:fuels.get('GASOLINE'),기본보험포함:'포함'},
+    {...shop,차종:'아이오닉 5',연식:'2025',연료:fuels.get('ELECTRIC'),기본보험포함:'미포함'}
+  ];
+  return '\uFEFF'+[columns.join(','),...rows.map(row=>columns.map(key=>row[key] || '').join(','))].join('\r\n');
+}
 
 /** @param {string} text */
 function parseCSV(text) {
@@ -257,6 +286,7 @@ function safeLabel(value,limit) {
 
 /** @param {Record<string,string>} r @param {string} place @param {string} today */
 function validate(r,place,today) {
+  const fuel=resolveFuel(r.연료);
   /** @type {Record<string,string>} */
   const issues={};
   for (const key of ['차종','지역','업체상호','문의전화']) {
@@ -282,7 +312,7 @@ function validate(r,place,today) {
     else if (Date.parse(end)-Date.parse(start)>=14*dayMs) issues.대기종료일='시작일을 포함해 최대 14일까지 정할 수 있어요.';
   }
   if (r.기간대여료원 && !/^[1-9]\d*$/.test(r.기간대여료원)) issues.기간대여료원='1원 이상의 금액만 쓸 수 있어요.';
-  if (r.연료 && !fuels.has(r.연료)) issues.연료='목록에 있는 연료만 쓸 수 있어요.';
+  if (r.연료 && !fuel) issues.연료='연료는 '+fuelNames+' 가운데 하나만 쓸 수 있어요.';
   if (r.연식 && !/^(19|20)\d\d$/.test(r.연식)) issues.연식='연식은 1900부터 2099까지 네 자리로 써야 해요.';
   const invalid = [];
   const url=r.차량상세URL;
@@ -292,7 +322,7 @@ function validate(r,place,today) {
   if (!['','포함','미포함'].includes(r.기본보험포함)) invalid.push('기본보험포함');
   if (r.차량사진URL && !/^https?:\/\/[^\s<>"']+$/i.test(r.차량사진URL)) invalid.push('차량사진URL');
   for (const key of invalid) issues[key]='값을 확인할 수 없어요.';
-  return issues;
+  return {issues,fuel};
 }
 
 // 이관 CSV의 시도 별칭을 먼저 확인하고, 표시할 행정 단위까지만 받는다.
@@ -360,7 +390,7 @@ function processRows(rows,today,manual,badDates=[]) {
     });
     if (!manual && privateData.length) throw new Error('차량번호나 고객 정보로 보이는 값이 있어 파일을 열지 않았어요.');
     const place=displayPlace(r.지역);
-    const issues=validate(r,place,today);
+    const {issues,fuel}=validate(r,place,today);
     for (const key of badDates) issues[key]='실제 날짜만 쓸 수 있어요.';
     for (const [key] of privateData) issues[key]='차량번호나 고객 정보는 쓸 수 없어요.';
     if (waiting) {
@@ -372,17 +402,19 @@ function processRows(rows,today,manual,badDates=[]) {
     if (keys.length) {
       if (manual) Object.assign(fieldErrors,issues);
       else {
-        const missing=keys.filter(key=>!r[key]);
+        const other=keys.filter(key=>key!=='연료');
+        const missing=other.filter(key=>!r[key]);
         const error=missing.length ? missing.join(', ')+' 항목이 비어 있어요.' :
           validDate(r.대기시작일) && r.대기시작일<today ? '대기 시작일이 지났어요. 새 파일에서 다시 만들 수 있어요.' :
-          keys.join(', ')+' 값을 확인할 수 없어요.';
-        errors.push((i+1)+(waiting?'번째 줄 · ':'번째 차량 · ')+error);
+          other.length ? other.join(', ')+' 값을 확인할 수 없어요.' : '';
+        const reason=[error,issues.연료].filter(Boolean).join(' ');
+        errors.push((i+1)+(waiting?'번째 줄 · ':'번째 차량 · ')+reason);
       }
       continue;
     }
     const showPeriod=waiting || (r.대기시작일 && r.대기종료일 && r.기간대여료원);
     cars.push({
-      number:i+1, model:r.차종, maker:r.제조사, place, year:r.연식, fuel:fuels.get(r.연료),
+      number:i+1, model:r.차종, maker:r.제조사, place, year:r.연식, fuel,
       seats:r.승차정원, shop:r.업체상호, phone:r.문의전화, age:r.최소운전나이, insurance:r.기본보험포함,
       dates:showPeriod ? period(r.대기시작일,r.대기종료일) : undefined,
       amount:showPeriod ? r.기간대여료원 : '', url:r.차량상세URL || ''
@@ -697,6 +729,8 @@ el('copy').onclick=async()=>{
   }
 };
 el('columns').textContent=columns.join(', ');
+el('fuelGuide').textContent='연료 칸에는 '+fuelNames+'를 쓸 수 있어요.';
+el('sampleDownload').setAttribute('href','data:text/csv;charset=utf-8,'+encodeURIComponent(sampleCSV()));
 el('extra').textContent=extra.join(', ');
 const preview=example().cars[0];
 poster(sampleCanvas,preview,makePack(preview),sizes[0]);

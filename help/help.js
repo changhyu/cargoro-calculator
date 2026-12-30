@@ -6,17 +6,21 @@ const filters = [...controls.querySelectorAll("nav button")];
 const sections = [...document.querySelectorAll("section")];
 const normalize = (text) =>
 	text.normalize("NFKC").toLowerCase().replace(/\s+/gu, "");
-const items = [...document.querySelectorAll("details")].map((element) => {
-	element.open = false;
-	return {
-		element,
-		id: element.id,
-		question: element.querySelector("summary").textContent,
-		keywords: element.dataset.words.split("|"),
-		group: element.parentElement.dataset.group,
-		words: normalize(element.textContent + element.dataset.words),
-	};
-});
+const items = [...document.querySelectorAll("section details")].map(
+	(element) => {
+		element.open = false;
+		const searchable = element.cloneNode(true);
+		searchable.querySelector('a[href="#prepare"]')?.remove();
+		return {
+			element,
+			id: element.id,
+			question: element.querySelector("summary").textContent,
+			keywords: element.dataset.words.split("|"),
+			group: element.parentElement.dataset.group,
+			words: normalize(searchable.textContent + element.dataset.words),
+		};
+	},
+);
 const fullQuestion = (query) => normalize(query).replace(/[?.!]+$/u, "");
 const reservationQuestion =
 	/^예약(?:은|이|을|도)?(?:방법|어떻게(?:하나요|해요)|할수있(?:나요|어요)|언제(?:부터)?|(?:언제(?:부터)?)?(?:돼요|되나요|가능(?:해요|한가요)|받아요|받나요))?$/u;
@@ -81,6 +85,33 @@ function reveal() {
 controls.hidden = false;
 window.addEventListener("hashchange", reveal);
 reveal();
+
+const merchantMenu = document.querySelector(".merchant-head button");
+if (merchantMenu) {
+	merchantMenu.hidden = false;
+	const closeMenu = () => merchantMenu.setAttribute("aria-expanded", "false");
+	merchantMenu.addEventListener("click", () => {
+		merchantMenu.setAttribute(
+			"aria-expanded",
+			String(merchantMenu.getAttribute("aria-expanded") !== "true"),
+		);
+	});
+	document.addEventListener("click", (event) => {
+		if (!merchantMenu.contains(event.target)) closeMenu();
+	});
+	document.addEventListener("focusin", (event) => {
+		if (!merchantMenu.parentElement.contains(event.target)) closeMenu();
+	});
+	document.addEventListener("keydown", (event) => {
+		if (
+			event.key === "Escape" &&
+			merchantMenu.getAttribute("aria-expanded") === "true"
+		) {
+			closeMenu();
+			merchantMenu.focus();
+		}
+	});
+}
 
 const askForm = document.getElementById("ask");
 const questionInput = document.getElementById("question");

@@ -2,14 +2,15 @@
 <html lang="ko"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111315" />
 <link rel="icon" href="data:,">
 <title>카고로 도움말</title>
-<style>@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:400;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Regular.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:500;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Medium.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:600 800;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Bold.woff2") format("woff2")}:root{--bg-surface:#ffffff;--text-secondary:#525866;--bg-primary:#f5f6f8;--primary-color:#111315;--primary-foreground:#ffffff;--border-color:#e4e7ec;--text-primary:#111315;--focus-outline:#007a55;}html,
+<style>@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:400;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Regular.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:500;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Medium.woff2") format("woff2")}@font-face{font-family:SpoqaHanSansNeo;font-display:swap;font-weight:600 800;src:url("./fonts/spoqa-han-sans-neo/SpoqaHanSansNeo-Bold.woff2") format("woff2")}:root{--merchant-surface:#ffffff;--merchant-body:#525866;--merchant-canvas:#f5f6f8;--merchant-heading:#111315;--merchant-soft:#f1f3f6;--merchant-primary:#111315;--border-strong:#d5d9e0;--merchant-control:#868c97;--merchant-hover:#262a30;}html,
 body {
 	overflow-x: visible;
 }
 body {
-	background: var(--bg-surface);
+	background: var(--merchant-surface);
 	word-break: keep-all;
 	overflow-wrap: anywhere;
 	letter-spacing: -0.025em;
@@ -17,15 +18,16 @@ body {
 main {
 	max-width: 808px;
 	margin: auto;
-	padding: clamp(24px, 5vw, 64px) 24px;
+	padding: clamp(24px, 5vw, 64px) clamp(8px, 15% - 24px, 24px);
 }
 header small {
 	font-size: 13px;
-	color: var(--text-secondary);
+	color: var(--merchant-body);
 	font-weight: 500;
 	display: inline-block;
 }
 header a {
+	max-width: 100%;
 	flex: none;
 }
 h1 {
@@ -40,12 +42,12 @@ input {
 	font-size: 17px;
 	padding: 18px 20px;
 	border: none;
-	background: var(--bg-primary);
+	background: var(--merchant-canvas);
 	border-radius: 14px;
 	color: inherit;
 }
 input::placeholder {
-	color: var(--text-secondary);
+	color: var(--merchant-body);
 }
 nav {
 	display: flex;
@@ -58,19 +60,19 @@ button {
 	font-size: 15px;
 	padding: 10px 12px;
 	border-radius: 24px;
-	color: var(--text-secondary);
-	background: var(--bg-primary);
+	color: var(--merchant-heading);
+	background: var(--merchant-soft);
 }
 button[aria-pressed="true"] {
-	background: var(--primary-color);
-	color: var(--primary-foreground);
+	background: var(--merchant-primary);
+	color: var(--merchant-surface);
 }
 h2 {
 	margin: 36px 0 8px;
 	font-size: 20px;
 }
 details {
-	border-bottom: 1px solid var(--border-color);
+	border-bottom: 1px solid var(--border-strong);
 	scroll-margin: 24px;
 }
 summary {
@@ -92,7 +94,7 @@ summary::after {
 	flex: none;
 	width: 8px;
 	height: 8px;
-	border: solid var(--text-secondary);
+	border: solid var(--merchant-body);
 	border-width: 0 1.5px 1.5px 0;
 	transform: rotate(45deg);
 	margin: 0 6px 4px;
@@ -106,7 +108,7 @@ details[open] summary {
 }
 p {
 	line-height: 1.8;
-	color: var(--text-secondary);
+	color: var(--merchant-body);
 }
 details p {
 	padding: 0 22px 22px 2px;
@@ -117,7 +119,7 @@ details p {
 footer {
 	margin-top: 48px;
 	padding: 24px;
-	background: var(--bg-primary);
+	background: var(--merchant-canvas);
 	border-radius: 16px;
 }
 footer h2 {
@@ -133,6 +135,7 @@ details a {
 }
 header {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
@@ -149,7 +152,7 @@ header a {
 	align-items: center;
 	gap: 6px;
 	border-radius: 16px;
-	background: var(--bg-primary);
+	background: var(--merchant-canvas);
 	padding: 6px;
 }
 #ask input {
@@ -158,8 +161,8 @@ header a {
 }
 #ask button,
 .fields button:first-of-type {
-	background: var(--primary-color);
-	color: var(--primary-foreground);
+	background: var(--merchant-primary);
+	color: var(--merchant-surface);
 	flex: none;
 	border-radius: 12px;
 	font-weight: 600;
@@ -176,7 +179,7 @@ header a {
 }
 #response:not(:empty) {
 	margin-top: 20px;
-	background: var(--bg-primary);
+	background: var(--merchant-canvas);
 	border-radius: 16px;
 	padding: 20px;
 }
@@ -213,8 +216,8 @@ select {
 	padding: 12px;
 	font: inherit;
 	border-radius: 10px;
-	border: 1px solid var(--border-color);
-	background: var(--bg-surface);
+	border: 1px solid var(--merchant-control);
+	background: var(--merchant-surface);
 	color: inherit;
 }
 .fields button {
@@ -223,7 +226,7 @@ select {
 	padding: 12px 10px;
 }
 footer .fields button {
-	background: var(--bg-surface);
+	background: var(--merchant-surface);
 }
 #loi,
 #contact {
@@ -261,29 +264,29 @@ body {
 		16px / 1.5 SpoqaHanSansNeo,
 		system-ui,
 		sans-serif;
-	color: var(--text-primary);
+	color: var(--merchant-heading);
 }
 a {
-	color: var(--text-primary);
+	color: var(--merchant-heading);
 	text-decoration: none;
 }
 button {
 	cursor: pointer;
-	border: 1px solid
-		color-mix(in srgb, var(--text-secondary) 65%, var(--bg-surface));
+	border: 1px solid var(--border-strong);
 }
 :focus-visible {
-	outline: 2px solid var(--focus-outline);
+	outline: 2px solid var(--merchant-primary);
 	outline-offset: 2px;
 }
 #ask {
-	border: 2px solid var(--primary-color);
-	background: var(--bg-surface);
+	border: 2px solid var(--merchant-primary);
+	background: var(--merchant-surface);
 }
 #ask input {
-	background: var(--bg-surface);
+	background: var(--merchant-surface);
 }
 input[type="search"] {
+	border: 1px solid var(--merchant-control);
 	padding: 12px 16px;
 }
 details p,
@@ -293,7 +296,7 @@ details p,
 #response button {
 	display: block;
 	margin: 10px 0;
-	background: var(--bg-surface);
+	background: var(--merchant-surface);
 	text-align: left;
 }
 #loi a {
@@ -334,9 +337,192 @@ legend {
 		width: 100%;
 	}
 }
+
+a {
+	color: var(--merchant-primary);
+}
+button,
+header a,
+summary {
+	min-height: 44px;
+}
+header a {
+	display: inline-flex;
+	align-items: center;
+}
+header #calculator {
+	border: 1px solid var(--border-strong);
+	background: var(--merchant-soft);
+	padding: 0 14px;
+	border-radius: 12px;
+}
+#ask button:hover,
+.fields button:first-of-type:hover,
+button[aria-pressed="true"]:hover {
+	background: var(--merchant-hover);
+}
+.merchant-head,
+.merchant-foot {
+	padding: 0 max(5%, calc((100% - 1180px) / 2));
+	color: var(--merchant-heading);
+}
+.merchant-head {
+	min-height: 78px;
+	border-bottom: 1px solid var(--border-strong);
+}
+.merchant-head .home {
+	font-size: 22px;
+	font-weight: 700;
+	gap: 8px;
+	letter-spacing: -0.07em;
+}
+.merchant-head nav,
+.merchant-foot nav,
+.merchant-foot div {
+	display: flex;
+	gap: 0 24px;
+	flex-wrap: wrap;
+	margin: 0;
+	align-items: center;
+}
+.merchant-head a,
+.merchant-foot a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: inherit;
+	text-decoration: none;
+}
+.merchant-head a:hover,
+.merchant-foot a:hover,
+.merchant-head [aria-current],
+.merchant-foot [aria-current] {
+	color: var(--merchant-primary);
+}
+.merchant-head button {
+	display: none;
+}
+.merchant-foot {
+	padding-block: 32px;
+	border-radius: 0;
+}
+.merchant-foot div,
+.merchant-foot small {
+	font-size: 14px;
+	color: var(--merchant-body);
+}
+.merchant-foot div a {
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: underline;
+}
+@media (max-width: 900px) {
+	.merchant-head {
+		flex-wrap: wrap;
+		min-height: 66px;
+		padding-block: 10px;
+	}
+	.merchant-head button:not([hidden]) {
+		display: block;
+		border: none;
+		background: var(--merchant-soft);
+		color: var(--merchant-primary);
+	}
+	.merchant-head nav {
+		flex-basis: 100%;
+		flex-direction: column;
+		align-items: flex-start;
+		border-top: 1px solid var(--border-strong);
+	}
+	.merchant-head button:not([hidden])[aria-expanded="false"] + nav {
+		display: none;
+	}
+	.merchant-foot nav,
+	.merchant-foot div {
+		gap: 0 12px;
+	}
+	.merchant-foot nav a {
+		font-size: 14px;
+	}
+	.merchant-foot nav {
+		gap: 0 4px;
+		justify-content: space-between;
+	}
+}
+.merchant-foot strong {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#prepare {
+	scroll-margin: 24px;
+	margin-top: 36px;
+	padding: clamp(16px, 4vw, 28px);
+	border: 1px solid var(--border-strong);
+	border-radius: 20px;
+}
+#prepare h2 {
+	margin: 0;
+	text-wrap: balance;
+}
+#prepare p {
+	margin-top: 8px;
+	line-height: 1.6;
+}
+.checklist {
+	margin-top: 12px;
+	background: var(--merchant-canvas);
+	padding: 4px 14px;
+	border-radius: 14px;
+}
+.checklist label {
+	display: flex;
+	gap: 12px;
+	min-height: 46px;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 500;
+}
+.checklist input {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	flex: none;
+	accent-color: var(--merchant-primary);
+}
+#prepare a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+#prepare [download] {
+	margin-top: 16px;
+	padding: 10px 14px;
+	border-radius: 12px;
+	color: var(--merchant-surface);
+	background: var(--merchant-primary);
+	text-decoration: none;
+}
+#prepare nav {
+	margin-top: 10px;
+	gap: 0 20px;
+}
+#prepare details {
+	margin-top: 12px;
+}
+#prepare details p {
+	padding: 0 0 10px;
+}
 </style>
 </head><body><main id="top">
-<header><strong>카고로 도움말 <small>무료 오픈 베타</small></strong><a id="calculator" href="../">무료 매출 계산기 열기 ↗</a></header>
+<header><strong>카고로 도움말</strong><a id="calculator" href="../">무료 매출 계산기 열기</a></header>
 <h1>궁금한 내용을 도움말에서 찾아요</h1>
 <div id="controls" hidden>
 <form id="ask" data-beta data-endpoint="" autocomplete="off">
@@ -352,14 +538,11 @@ legend {
 <section data-group="가맹점"><h2>렌터카 업체</h2>
  <details open id="merchant-prepare" data-category="b2b" data-words="초기 준비|입점|가맹점 가입|준비물|초기 설정|도입 순서|처음 준비|입점 준비|카고로 준비|카고로를 쓰려면 뭘 준비해야 하나요?|처음 도입할 때 어떤 순서로 준비하나요?|챙기다|챙겨야|뭐부터 챙겨|챙길 것">
  <summary>도입 전 준비할 자료</summary>
- <p><span>매출 계산기는 로그인 없이 바로 쓸 수 있어요.
-차량별로 정보를 정리해 두면 차량 파일을 만들 때 바로 쓸 수 있어요.
-1. 차량별로 차량번호, 차종, 연식을 정리해요.
-2. 시간당 대여료와 일일 대여료를 정리해요.
-대기 차량 홍보 글은 홍보 도구에서 바로 만들 수 있어요. 홍보 글은 사장님이 확인하고 직접 올려요. 차량 등록은 준비하고 있어요.</span> <a data-tool href="../">매출 계산기 열기</a> <a data-tool href="../promo/">홍보 도구 열기</a></p>
- </details><details open id="data-transfer" data-category="b2b" data-words="엑셀|이관|자료 이관|자료를 옮겨|다른 프로그램|파일 전달|차량 이전|엑셀 이관|차량 자료 옮겨|요금표 이관|차종 이관|자료 옮기기|차량 정보 옮기기|요금표 옮기기|차량 대장·요금표 등록|차량 대장|차량대장 등록|엑셀 등록|기존 차량 대장과 요금표도 등록해 주나요?|기존 차량 정보와 요금표를 옮겨 주나요?|기존 차량과 요금표를 무료로 이관할 수 있나요?|CSV 등록|CSV 파일|등록해 주나요|차량 등록해 주나요|CSV|차량 등록에 필요한 정보|차량 등록|차량번호는 필수입니다|연식을 입력하세요|모델|차량번호|차종|연식|차량 등록에 어떤 정보가 필요한가요?|차량 등록에 필요한 정보는 무엇인가요?|차량 새로 올리다|차량 새로 올릴|새로 올리다|새로 올릴|요금표에는 부가세를 포함해요|가격표|요금 등록|일일 대여료는 필수입니다|시간당 대여료|부가세|요금표|요금표에 부가세도 포함하나요?|요금표는 부가세를 포함해서 준비하나요?">
+ <p><span>가지고 있는 표에 차량번호와 차명, 부가세를 포함한 하루 요금을 적어요. 파일은 업체 컴퓨터에 보관해요. 지금은 차량 파일을 받지 않아요.
+대기 차량 홍보 글은 홍보 도구에서 바로 만들 수 있어요. 홍보 글은 사장님이 확인하고 직접 올려요. 차량 등록은 준비하고 있어요.</span> <a data-tool href="../">매출 계산기 열기</a> <a data-tool href="../promo/">홍보 도구 열기</a> <a data-tool href="#prepare">차량 목록과 요금표 준비 방법 보기</a></p>
+ </details><details open id="data-transfer" data-category="b2b" data-words="차량 목록|요금표 준비|엑셀|이관|자료 이관|자료를 옮겨|다른 프로그램|파일 전달|차량 이전|엑셀 이관|차량 자료 옮겨|요금표 이관|차종 이관|자료 옮기기|차량 정보 옮기기|요금표 옮기기|차량 대장·요금표 등록|차량 대장|차량대장 등록|엑셀 등록|기존 차량 대장과 요금표도 등록해 주나요?|기존 차량 정보와 요금표를 옮겨 주나요?|기존 차량과 요금표를 무료로 이관할 수 있나요?|CSV 등록|CSV 파일|등록해 주나요|차량 등록해 주나요|CSV|차량 등록에 필요한 정보|차량 등록|차량번호는 필수입니다|연식을 입력하세요|모델|차량번호|차종|연식|차량 등록에 어떤 정보가 필요한가요?|차량 등록에 필요한 정보는 무엇인가요?|차량 새로 올리다|차량 새로 올릴|새로 올리다|새로 올릴|요금표에는 부가세를 포함해요|가격표|요금 등록|일일 대여료는 필수입니다|시간당 대여료|부가세|요금표|요금표에 부가세도 포함하나요?|요금표는 부가세를 포함해서 준비하나요?">
  <summary>엑셀과 CSV 파일 등록은 준비하고 있어요</summary>
- <p><span>지금은 파일을 받지 않아요. 등록을 시작하면 도움말에 방법이 나와요.</span></p>
+ <p><span>지금은 파일을 받지 않아요. 등록을 시작하면 도움말에 방법이 나와요.</span> <a data-tool href="#prepare">차량 목록과 요금표 준비 방법 보기</a></p>
  </details><details open id="vehicle-promotion" data-category="b2b" data-words="쉬는 차|차량 홍보|광고 대행|홍보 대행|홍보 채널|공차 홍보|쉬는 차 알리기|대신 홍보|대기 차량|대기 차량 홍보|유휴 차량|공차|대기 차량 홍보도 맡길 수 있나요?|쉬는 차도 대신 홍보해 주나요?|쉬는 차량 홍보를 맡길 수 있나요?|홍보 글은 누가 올리나요?|홍보 글 작성|홍보 글 게시|홍보 이미지|카카오톡 홍보|당근 홍보|인스타그램 홍보|블로그 홍보|올릴 글|올릴 홍보 글|홍보 글 만들기|홍보 글">
  <summary>홍보 글은 원하는 곳에 올릴 수 있어요</summary>
  <p><span>차량 한 대마다 글 4개와 이미지 3장을 홍보 도구에서 바로 만들 수 있어요. 홍보 글은 사장님이 확인하고 직접 올려요. 차종, 지역, 업체 이름, 문의 전화를 입력하면 글과 이미지가 나와요.</span> <a data-tool href="../promo/">홍보 도구 열기</a></p>
@@ -401,10 +584,32 @@ legend {
  <summary>손님 예약은 준비하고 있어요</summary>
  <p><span>아직 카고로에서 예약을 받을 수 없어요. 배차, 전자계약, 면허 확인도 준비하고 있어요.</span></p>
  </details></section>
+<div id="prepare" tabindex="-1" role="region" aria-labelledby="prepare-title">
+<h2 id="prepare-title">가지고 있는 표로 차량 목록과 요금표를 준비할 수 있어요</h2>
+<p>차량 한 대에 한 줄씩 세 가지를 적어요.</p>
+<div class="checklist">
+<label><input type="checkbox" autocomplete="off">차량번호</label>
+<label><input type="checkbox" autocomplete="off">차명</label>
+<label><input type="checkbox" autocomplete="off">하루 요금 (부가세 포함)</label>
+</div>
+<p>체크 표시는 저장하거나 전송하지 않아요.</p>
+<p><strong>고객 이름, 연락처, 면허 정보, 예약 내역은 표에서 빼 주세요.</strong></p>
+<p>파일은 업체 컴퓨터에 보관해요. 지금은 카고로에서 차량 파일을 받지 않아요.</p>
+<a download="차량목록-예시.csv" href="data:text/csv;charset=utf-8;base64,77u/7LCo65+J67KI7Zi4LOywqOuqhSzsnbzsmpTquIgo7JuQKSzsi5zqsITsmpTquIgo7JuQKSzsl7Dsi50KMTLtlZgzNDU2LOyVhOuwmOuWvCw1NTAwMCw2MDAwLDIwMjQKMzTtl4g1Njc4LOyVhOuwmOuWvCw1MDAwMCw1NTAwLDIwMjMK">가상 차량 2대 예시 내려받기 (CSV)</a>
+<details><summary>파일 형식과 요금 예시</summary>
+<p>CSV나 시트가 하나인 엑셀 파일(XLSX)을 쓸 수 있어요. 파일 크기는 최대 2MB예요. 한 파일에 차량 1,000대까지 담을 수 있어요. 열은 최대 64개예요.</p>
+<p>매크로는 쓸 수 없어요. 수식이 있는 셀은 값만 붙여 넣어요. 첫 줄에 열 이름을 적어요. 예를 들어 ‘일요금(원)’ 열에 55000을 적으면 부가세를 포함해 하루 55,000원이에요.</p>
+<p>등록에는 시간 요금도 필요해요. 차량마다 다르면 ‘시간요금(원)’ 열에 적어요. 모두 같으면 공통 시간 요금 하나만 준비해도 돼요.</p>
+<p>차명이 같을 때는 제조사와 연식을 함께 적으면 차종을 구분하기 쉬워요.</p>
+</details>
+<nav aria-label="바로 쓰는 도구"><a href="../">매출 계산기 열기</a><a href="../promo/">홍보 도구 열기</a></nav>
+</div>
+
 <div id="loi">
 <h2>상담 신청하기</h2>
 <p>메일로 신청돼요. 계약이 아니라 상담 신청이에요.</p>
 <p>받는 주소 <a id="consult-email" href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a></p>
+<p><a href="#prepare">차량 목록과 요금표 준비 방법 보기</a></p>
 <p><a href="../promo/">홍보 도구 열기</a></p>
 <noscript>업체명, 담당자 이름, 지역, 보유 차량 대수를 위 주소로 보내면 상담을 신청할 수 있어요.</noscript>
 <div class="fields" hidden>
@@ -432,4 +637,4 @@ legend {
 </div>
 </footer>
 
-</main><script defer src="./help.js?v=27678bfcf516c23244d4bc8c50dd31cb896df912ecc51f7e52639db5002b8782"></script></body></html>
+<small>카고로 · 무료 오픈 베타</small></main><script defer src="./help.js?v=b5c4b3de6861da05118ad7d653a755bc99912822618b8f8b9ec3eb412a7e5426"></script></body></html>

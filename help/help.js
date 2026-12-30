@@ -22,11 +22,19 @@ function update(active) {
 	for (const button of filters)
 		button.setAttribute("aria-pressed", String(button === active));
 	let count = 0;
-	for (const { element, group, words } of items) {
+	for (const { element, group, words, keywords } of items) {
+		const readiness = element.id === "booking-readiness" && group === "고객";
+		const shared = readiness && query && active.dataset.group === "가맹점";
 		element.hidden =
-			(active !== filters[0] && group !== active.dataset.group) ||
+			(active !== filters[0] && group !== active.dataset.group && !shared) ||
 			!words.includes(query);
-		if (!element.hidden) count++;
+		if (element.hidden) continue;
+		count++;
+		if (
+			(readiness && (query || active !== filters[0])) ||
+			(query && keywords.some((word) => normalize(word) === query))
+		)
+			element.open = true;
 	}
 	for (const section of sections)
 		section.hidden = !section.querySelector("details:not([hidden])");
@@ -182,10 +190,13 @@ function show(text, refs, kind) {
 	const id = refs[0].id;
 	output.append(link("#" + id, refs[0].question));
 	output.dataset.faq = id;
+	for (const tool of refs[0].element.querySelectorAll("a[data-tool]"))
+		output.append(tool.cloneNode(true));
+	if (id === "vehicle-promotion") return;
 	if (id.startsWith("calculator-"))
 		output.append(link(calculator, "무료 매출 계산기 열기"));
 	else if (refs[0].group === "가맹점")
-		output.append(link("#loi", "무료로 신청하기"));
+		output.append(link("#loi", "상담 신청하기"));
 	else output.append(link("#contact", "문의 메일 작성하기"));
 }
 
@@ -201,7 +212,10 @@ async function ask(raw) {
 	const exact = items.find(
 		(item) => normalize(item.question) === normalize(question),
 	);
-	const signature = items.find((item) => item.id === "electronic-signature");
+	const signature = items.find((item) =>
+		item.element.hasAttribute("data-signature"),
+	);
+	const booking = items.find((item) => item.id === "booking-readiness");
 	if (
 		signature &&
 		(exact === signature ||
@@ -225,6 +239,19 @@ async function ask(raw) {
 		show("이 내용은 아래에서 메일로 문의할 수 있어요.", [], "handoff");
 		return;
 	}
+	if (
+		!signature &&
+		booking &&
+		text.startsWith("전자계약") &&
+		booking.keywords.some(
+			(term) =>
+				(term.endsWith("?") || /^전자계약서?$/u.test(normalize(term))) &&
+				compact(term) === compact(question),
+		)
+	) {
+		showLocal(booking);
+		return;
+	}
 	if (text.includes("계약")) {
 		const guidance =
 			/취소|철회|계약금|무효|파기|해제|손해|배상|소송|불이행|해약|소멸|종료|강제|거부|위조|무단/u.test(
@@ -232,7 +259,7 @@ async function ask(raw) {
 			)
 				? undefined
 				: /전자계약/u.test(text) && /서명|사인|싸인/u.test(text)
-					? signature
+					? (signature ?? booking)
 					: /상담신청|도입상담|도입의향서|무료신청/u.test(text)
 						? items.find((item) => item.id === "letter-of-intent")
 						: undefined;
@@ -344,15 +371,6 @@ function suggest() {
 }
 bodyInput.addEventListener("input", suggest);
 category.addEventListener("change", suggest);
-const promote = document.getElementById("promote");
-const promotion = document.getElementById("promotion");
-promote.addEventListener("change", () => {
-	promotion.replaceChildren();
-	if (promote.value === "신청해요")
-		promotion.append(
-			document.getElementById("promotion-fields").content.cloneNode(true),
-		);
-});
 for (const fields of document.querySelectorAll(".fields")) {
 	const loi = fields.parentElement.id === "loi";
 	const inputs = [...fields.querySelectorAll("input")];
@@ -363,20 +381,11 @@ for (const fields of document.querySelectorAll(".fields")) {
 	fields.addEventListener("change", clearFeedback);
 	const message = () => {
 		clearFeedback();
-		const extra = loi ? [...promotion.querySelectorAll("input")] : [];
-		if (extra.some((input) => !input.value.trim())) {
-			feedback.textContent =
-				"홍보 신청에는 차종, 하루 요금, 문의 전화가 필요해요.";
-			return;
-		}
 		const body = loi
-			? [...inputs, ...fields.querySelectorAll("select[data-label]"), ...extra]
-					.filter((field) => field.value)
+			? inputs
 					.map(
 						(input) =>
-							(input.dataset.label || input.parentElement.textContent) +
-							": " +
-							input.value.trim(),
+							input.parentElement.textContent + ": " + input.value.trim(),
 					)
 					.join("\n")
 			: bodyInput.value.trim();
@@ -387,7 +396,7 @@ for (const fields of document.querySelectorAll(".fields")) {
 			return;
 		}
 		const summary = loi
-			? "무료 신청"
+			? "상담 신청하기"
 			: Array.from(body.replace(/\s+/gu, " "))
 					.slice(0, 40)
 					.join("")
@@ -403,7 +412,7 @@ for (const fields of document.querySelectorAll(".fields")) {
 		button.addEventListener("click", run);
 		fields.append(button);
 	}
-	const openLabel = loi ? "메일로 신청하기" : "메일로 문의하기";
+	const openLabel = loi ? "상담 신청하기" : "메일로 문의하기";
 	action(openLabel, () => {
 		const data = message();
 		if (data) {

@@ -85,7 +85,7 @@ test('downloadable sample is UTF-8 BOM CSV for two fictional cars',()=>{
   assert.equal(data.errors.length,0);
   assert.equal(data.cars.length,2);
   for(const car of data.cars){
-    assert.equal(car.shop,'가상렌터카');
+    assert.equal(car.shop,'우리동네렌터카');
     assert.equal(car.phone,'02-000-0000');
   }
 });

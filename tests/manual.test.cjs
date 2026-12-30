@@ -68,12 +68,63 @@ test('only manual fees accept correctly grouped thousands',()=>{
   assert.match(data.errors[0],/기간대여료원/);
 });
 
-test('date pickers reject impossible dates and incomplete native input',()=>{
+test('text dates reject impossible, incomplete and past input under the right field',()=>{
   for(const key of ['대기시작일','대기종료일']){
-    assert.ok(html.includes('name="'+key+'" type="date"'));
-    assert.equal(read({[key]:'2027-02-29'}).fieldErrors[key],'실제 날짜만 쓸 수 있어요.');
-    const partial=readManual(base,'2026-12-30',[key]);
-    assert.equal(partial.cars.length,0);
-    assert.equal(partial.fieldErrors[key],'실제 날짜만 쓸 수 있어요.');
+    assert.ok(html.includes('name="'+key+'" type="text" inputmode="numeric" placeholder="예: 20261231"'));
+    for(const value of ['2027-02-29','2026-02-30','202612','2026.12.','2026/12-31','202612310']){
+      const data=read({[key]:value});
+      assert.equal(data.cars.length,0);
+      assert.equal(data.fieldErrors[key],'실제 날짜만 쓸 수 있어요.');
+    }
+    assert.equal(read({[key]:'2026. 12. 29.'}).fieldErrors[key],'오늘이나 앞으로의 날짜만 쓸 수 있어요.');
   }
+});
+
+test('manual dates normalize on blur and submission, including partial terms',()=>{
+  const normalize=vm.runInNewContext(core+';normalizeDate');
+  for(const value of ['20261231','2026.12.31','2026. 12. 31.','2026/12/31','2026-1-5']){
+    const date=value==='2026-1-5'?'2026-01-05':'2026-12-31';
+    assert.equal(normalize(value),date);
+    const complete=readManual({...base,...terms,대기시작일:value,대기종료일:value},'2026-01-01');
+    assert.equal(complete.cars.length,1);
+    assert.ok(makePack(complete.cars[0]).highlight);
+    const partial=readManual({...base,대기종료일:value,기간대여료원:'180000'},'2026-01-01');
+    assert.equal(makePack(partial.cars[0]).highlight,'');
+  }
+  assert.doesNotMatch(html,/date-keys|점 입력|하이픈 입력/);
+});
+
+test('date fields format on change, blur and direct submit while preserving invalid text',()=>{
+  const script=html.split('<script>')[1];
+  class Input extends EventTarget {
+    name='대기시작일';
+    value='';
+    error={textContent:''};
+    setAttribute(){}
+    focus(){}
+    closest(){return null;}
+    /** @param {{textContent:string}} error */
+    after(error){this.error=error;}
+  }
+  const start=new Input(),end=new Input();
+  end.name='대기종료일';
+  const form=Object.assign(new EventTarget(),{querySelectorAll:()=>[start,end]});
+  const binding=script.slice(script.indexOf('const inputs=Array.from'),script.indexOf('function reset()'));
+  const submit=script.slice(script.indexOf("form.addEventListener('submit'"),script.indexOf('picker.onchange='));
+  vm.runInNewContext(core+binding+submit,{URL,form,HTMLInputElement:Input,reset(){},document:{createElement:()=>({})}});
+  for(const event of ['change','blur']){
+    start.value='20991231';
+    start.dispatchEvent(new Event(event));
+    assert.equal(start.value,'2099-12-31');
+  }
+  start.value='20990230';
+  start.dispatchEvent(new Event('change'));
+  assert.equal(start.value,'20990230');
+  assert.equal(start.error.textContent,'실제 날짜만 쓸 수 있어요.');
+  start.value='2099. 1. 5.';
+  end.value='2099/2/30';
+  form.dispatchEvent(new Event('submit'));
+  assert.equal(start.value,'2099-01-05');
+  assert.equal(end.value,'2099/2/30');
+  assert.equal(end.error.textContent,'실제 날짜만 쓸 수 있어요.');
 });

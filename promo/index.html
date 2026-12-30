@@ -6,17 +6,22 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:,">
-<title>차량 정보를 넣으면 홍보 글과 이미지가 바로 나와요 | 카고로</title>
-<meta name="description" content="차량 한 대마다 글 4개와 이미지 3장이 만들어져요.">
+<title>차량 홍보 글 만들기 | 카고로</title>
+<meta name="description" content="차종과 지역, 연락처만 넣으면 카카오톡, 당근, 블로그, 인스타그램 글과 이미지 3장이 만들어져요.">
 <style>
-:root{--ink:#102f2a;--green:#00674f;--line:#d9e5df;--muted:#52625f;--mint:#00c48c}
+:root{
+  --ink:#102824; --muted:#415C58; --green:#096456; --hover:#074E44;
+  --paper:#FFFFFF; --soft:#E2F3EF; --wash:#F5F6F8; --mint:#00c48c;
+  --line:#d9e5df; --error:#9a3410; --border:#afc7bc; --notice:#ba6525;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f5f8f6;color:var(--ink);font:16px/1.55 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--wash);color:var(--muted);font:16px/1.55 system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:1140px;margin:auto;padding:0 28px 60px}
 header,.row,.actions,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header,.row{justify-content:space-between}
 header{padding:24px 0;border-bottom:1px solid var(--line)}
-.brand{gap:4px;font-weight:850;font-size:22px}
+.brand{min-height:44px;padding:0;border:0;background:transparent;text-decoration:none;color:var(--ink);gap:4px;font-weight:850;font-size:22px}
+header a{text-decoration:none}
 .brand svg{width:37px;margin-left:-6px}
 small,p{color:var(--muted)}
 small{font-size:14px}
@@ -26,62 +31,62 @@ small{font-size:14px}
 @media(min-width:841px){
 .hero:has(figure[hidden]){display:block}
 .hero:has(figure[hidden])>div{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;align-content:center}
-.hero:has(figure[hidden]) form{grid-column:2;grid-row:1/6;margin-top:0}
-.hero:has(figure[hidden]) .eyebrow{align-self:end}
+.hero:has(figure[hidden]) form{grid-column:2;grid-row:1/5;margin-top:0}
+.hero:has(figure[hidden]) h1{align-self:end}
 }
-.eyebrow{display:block;color:var(--green);font-weight:750;margin-bottom:8px}
 form{margin:24px 0 12px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 label{font-weight:650;font-size:15px;min-width:0}
 label small{font-weight:400}
-form input,form select{display:block;width:100%;min-width:0;background:white;font:400 16px system-ui;color:var(--ink);border:1px solid #afc7bc;border-radius:9px;padding:10px;min-height:46px;margin-top:5px}
-form [aria-invalid=true]{border-color:#af390e}
-.error{display:block;color:#9a3410;margin-top:4px}
+form input,form select{display:block;width:100%;min-width:0;background:var(--paper);font:400 16px system-ui;color:var(--ink);border:1px solid var(--border);border-radius:9px;padding:10px;min-height:46px;margin-top:5px}
+form [aria-invalid=true]{border-color:var(--error)}
+.error{display:block;color:var(--error);margin-top:4px}
 .error:empty{display:none}
 .terms{margin:20px 0 16px}
 .terms p{font-size:14px;margin:4px 0 12px}
 .terms label:last-child{grid-column:1/-1}
-.terms input[type=date]{max-width:100%;padding-inline:7px}
-form button{width:100%}
+.terms input[type=text]{max-width:100%;padding-inline:7px}
+form>button{width:100%}
 .csv{border-top:1px solid var(--line);padding:24px 0}
 .csv h2{font-size:19px}
 .csv .actions{margin:0}
 @media(max-width:520px){
 .fields{gap:12px 10px}
 }
+h1,h2,h3{color:var(--ink)}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(32px,3.6vw,46px);line-height:1.23;letter-spacing:-.055em;margin-bottom:18px}
-h1 span{color:var(--green);display:inline-block}
 h2{font-size:23px;line-height:1.4}
 h3{font-size:18px}
 .lead{font-size:18px}
 
-button,a,select{font:inherit;color:var(--ink);letter-spacing:inherit;background:white;border:1px solid #c2d4cc;padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:650;min-height:46px;max-width:100%}
-button:hover,a:hover{background:#e5f6ee}
-.primary{background:var(--green);color:white;border-color:var(--green)}
-.primary:hover{background:#004c3b}
-:focus-visible{outline:3px solid #ad5500;outline-offset:4px}
+button,a,select{font:inherit;color:var(--ink);letter-spacing:inherit;background:var(--paper);border:1px solid var(--border);padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:650;min-height:46px;max-width:100%}
+button,a{background:var(--soft);color:var(--green);border-color:transparent}
+button:hover,a:hover{background:var(--hover);color:var(--paper)}
+.brand:hover{background:transparent;color:var(--hover)}
+.primary{background:var(--green);color:var(--paper);border-color:var(--green)}
+.primary:hover{border-color:var(--hover)}
+:focus-visible{outline:3px solid var(--green);outline-offset:4px}
 figure{margin:0;min-width:0}
 canvas{display:block;width:100%;border-radius:15px}
 figcaption{margin-top:10px;text-align:center;color:var(--muted);font-size:14px}
 details{border-top:1px solid var(--line);padding:20px 0}
-summary{cursor:pointer;font-weight:650}
+summary{min-height:44px;cursor:pointer;font-weight:650}
 #sampleDownload{display:inline-block;text-decoration:none}
 details p{margin:10px 0;max-width:800px}
-#notice:not(:empty),.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:24px}
-#notice:not(:empty){border-left:4px solid #ba6525;margin-bottom:20px}
-#notice p{color:#943815}
+#notice:not(:empty),.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px}
+#notice:not(:empty){border-left:4px solid var(--notice);margin-bottom:20px}
+#notice p{color:var(--error)}
 #result{border-top:1px solid var(--line);padding:28px 0}
 .outputs{gap:20px;align-items:stretch;margin-top:18px}
 .panel{min-width:0;display:flex;flex-direction:column;gap:16px}
 .channels{display:flex;gap:5px;flex-wrap:wrap}
-.channels button{font-size:15px;padding:8px 11px;min-height:42px;border-color:transparent;background:#f1f5f3}
-.channels [aria-pressed=true]{background:var(--ink);color:white}
+.channels button{font-size:15px;padding:8px 11px;min-height:44px}
+.channels [aria-pressed=true]{background:var(--green);color:var(--paper)}
 #post{white-space:pre-wrap;user-select:text;padding:14px 0;color:var(--ink)}
 .panel .row{margin-top:auto}
 .images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.images a{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;background:#f2f6f4;padding:8px;border:0;text-decoration:none;font-size:14px}
-.images a:hover{background:#daf2e7}
+.images a{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:10px;padding:8px;border:0;text-decoration:none;font-size:14px}
 .images canvas{border-radius:5px;margin:auto 0}
 #result small{display:block}
 @media(max-width:840px){
@@ -105,19 +110,18 @@ button,select{padding:10px 12px}
 </head>
 <body>
 <main>
-<header><div class="brand">
+<header><a class="brand" href="../">
 <svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M300.34,730.45V478.02A205.83,205.83 0 0 1 712.01,478.02V565.4" fill="none" stroke="currentColor" stroke-width="120.39" stroke-linecap="round"/><circle cx="712.01" cy="740.16" r="71.85" fill="var(--mint)"/></svg>
-카고로</div><small>차량 홍보 도구</small></header>
+카고로</a><a href="../index.html">빈 날 매출 계산하기</a></header>
 <section class="hero">
 <div>
-<small class="eyebrow">홍보 글 만들기</small>
-<h1>차량 정보를 넣으면 <br><span>홍보 글과 이미지가</span> <span>바로 나와요</span></h1>
-<p class="lead">차량 한 대마다 글 4개와 이미지 3장이 만들어져요.</p>
+<h1>홍보 글과 이미지가<br>바로 나와요</h1>
+<p class="lead">차종과 지역, 연락처만 넣으면 카카오톡, 당근, 블로그, 인스타그램 글과 이미지 3장이 만들어져요.</p>
 <form id="manual" autocomplete="off" novalidate>
 <div class="fields">
 <label>차종<input name="차종" required placeholder="아반떼"></label>
 <label>지역<input name="지역" required placeholder="서울 강서구"></label>
-<label>업체 이름<input name="업체상호" required placeholder="가상렌터카"></label>
+<label>업체 이름<input name="업체상호" required placeholder="우리동네렌터카"></label>
 <label>문의 전화<input name="문의전화" type="tel" required placeholder="02-000-0000"></label>
 <label>연식 <small>선택</small><input name="연식" inputmode="numeric" placeholder="2024"></label>
 <label>연료 <small>선택</small><select name="연료" id="fuel"><option value="">선택 안 함</option></select></label>
@@ -126,8 +130,8 @@ button,select{padding:10px 12px}
 <h3>대여 기간과 요금 <small>선택</small></h3>
 <p>세 칸을 모두 채우면 글과 이미지에 기간과 요금이 나와요.</p>
 <div class="fields">
-<label>시작일<input name="대기시작일" type="date"></label>
-<label>종료일<input name="대기종료일" type="date"></label>
+<label>시작일<input name="대기시작일" type="text" inputmode="numeric" placeholder="예: 20261231"></label>
+<label>종료일<input name="대기종료일" type="text" inputmode="numeric" placeholder="예: 20261231"></label>
 <label>총 대여료(부가세 포함, 원)<input name="기간대여료원" inputmode="numeric" placeholder="180,000"></label>
 </div>
 </div>
@@ -135,8 +139,8 @@ button,select{padding:10px 12px}
 </form>
 <small>입력한 내용과 파일은 이 브라우저 안에서만 처리해요.</small>
 </div>
-<figure id="preview"><canvas id="sample" aria-label="가상 업체의 카니발 홍보 이미지 예시"></canvas>
-<figcaption>가상 업체의 홍보 이미지 예시</figcaption></figure>
+<figure id="preview"><canvas id="sample" aria-label="예시 업체의 카니발 홍보 이미지"></canvas>
+<figcaption>예시 업체의 홍보 이미지</figcaption></figure>
 </section>
 <section class="row csv">
 <h2>차량이 여러 대면 CSV로 한 번에 만들 수 있어요</h2>
@@ -154,7 +158,7 @@ button,select{padding:10px 12px}
 <h3>채널별 홍보 글</h3>
 <div class="channels" id="channels" aria-label="글 종류"></div>
 <p id="post"></p>
-<div class="row"><button class="primary" id="copy">글 복사</button><small id="feedback" role="status"></small></div>
+<div class="row"><button id="copy">글 복사</button><small id="feedback" role="status"></small></div>
 </div>
 <div class="panel">
 <h3>홍보 이미지</h3>
@@ -203,7 +207,7 @@ function resolveFuel(value) {
 }
 
 function sampleCSV() {
-  const shop={업체상호:'가상렌터카',문의전화:'02-000-0000',지역:'서울 강서구'};
+  const shop={업체상호:'우리동네렌터카',문의전화:'02-000-0000',지역:'서울 강서구'};
   /** @type {Record<string,string|undefined>[]} */
   const rows=[
     {...shop,차종:'아반떼',연식:'2024',연료:fuels.get('GASOLINE'),기본보험포함:'포함'},
@@ -258,6 +262,16 @@ function mapColumns(rows) {
 const dayMs=86400000;
 function koreanToday(now=Date.now()) {
   return new Date(now+9*3600000).toISOString().slice(0,10);
+}
+
+/** @param {string} value */
+function normalizeDate(value) {
+  const text=value.trim();
+  const parts=/^(\d{4})(\d{2})(\d{2})$/.exec(text) ||
+    /^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?$/.exec(text) ||
+    /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(text);
+  if (!parts || (text.includes('/') && text.includes('-'))) return text;
+  return parts[1]+'-'+parts[2].padStart(2,'0')+'-'+parts[3].padStart(2,'0');
 }
 
 /** @param {string} date */
@@ -365,18 +379,19 @@ function readRows(text,today=koreanToday()) {
   return processRows(mapColumns(parseCSV(text)),today,false);
 }
 
-/** @param {Record<string,string>} fields @param {string[]} badDates */
-function readManual(fields,today=koreanToday(),badDates=[]) {
+/** @param {Record<string,string>} fields */
+function readManual(fields,today=koreanToday()) {
   const row=waitingColumns.map(key=>(fields[key] || '').trim());
   const [vehicle]=mapColumns([waitingColumns,row]);
+  for (const key of ['대기시작일','대기종료일']) vehicle[key]=normalizeDate(vehicle[key]);
   if (/^[1-9]\d{0,2}(,\d{3})+$/.test(vehicle.기간대여료원)) {
     vehicle.기간대여료원=vehicle.기간대여료원.replaceAll(',','');
   }
-  return processRows([vehicle],today,true,badDates);
+  return processRows([vehicle],today,true);
 }
 
-/** @param {Record<string,string>[]} rows @param {string} today @param {boolean} manual @param {string[]} badDates */
-function processRows(rows,today,manual,badDates=[]) {
+/** @param {Record<string,string>[]} rows @param {string} today @param {boolean} manual */
+function processRows(rows,today,manual) {
   const cars = [], errors = [];
   /** @type {Record<string,string>} */
   const fieldErrors={};
@@ -391,7 +406,6 @@ function processRows(rows,today,manual,badDates=[]) {
     if (!manual && privateData.length) throw new Error('차량번호나 고객 정보로 보이는 값이 있어 파일을 열지 않았어요.');
     const place=displayPlace(r.지역);
     const {issues,fuel}=validate(r,place,today);
-    for (const key of badDates) issues[key]='실제 날짜만 쓸 수 있어요.';
     for (const [key] of privateData) issues[key]='차량번호나 고객 정보는 쓸 수 없어요.';
     if (waiting) {
       for (const key of ['대기시작일','대기종료일']) {
@@ -487,7 +501,7 @@ const channels = ['카카오톡','당근','블로그','인스타그램'];
 function example() {
   const today=koreanToday();
   const start=Date.parse(today)+2*dayMs;
-  const row=['기아','카니발','2023','DIESEL','9','','','','','예시렌터카','064-000-0000','포함','26','','제주 제주시',
+  const row=['기아','카니발','2023','DIESEL','9','','','','','우리동네렌터카','02-000-0000','포함','26','','제주 제주시',
     '',new Date(start).toISOString().slice(0,10),new Date(start+6*dayMs).toISOString().slice(0,10),'540000','',''];
   return readRows(waitingColumns.join(',')+'\n'+row.join(','),today);
 }
@@ -621,7 +635,22 @@ const inputs=Array.from(form.querySelectorAll('input,select')).map(input=>{
     error.textContent='';
     input.removeAttribute('aria-invalid');
   });
-  return {input,error};
+  const isDate=['대기시작일','대기종료일'].includes(input.name);
+  const formatDate=()=>{
+    if (!isDate || !input.value.trim()) return;
+    const date=normalizeDate(input.value);
+    if (validDate(date)) {
+      input.value=date;
+    } else {
+      error.textContent='실제 날짜만 쓸 수 있어요.';
+      input.setAttribute('aria-invalid','true');
+    }
+  };
+  if (isDate) {
+    input.addEventListener('change',formatDate);
+    input.addEventListener('blur',formatDate);
+  }
+  return {input,error,formatDate};
 });
 
 /** @param {Record<string,string>} issues */
@@ -659,7 +688,7 @@ function render(data,sample=false) {
     data.errors.forEach(message);
   }
   if (!cars.length) return;
-  el('heading').textContent=sample?'가상 업체의 홍보 예시':data.heading;
+  el('heading').textContent=sample?'예시 업체의 홍보 글과 이미지':data.heading;
   cars.forEach((c,i)=>chooser.add(new Option(optionLabel(c),String(i))));
   showCar();
   el('result').hidden=false;
@@ -668,11 +697,9 @@ function render(data,sample=false) {
 form.addEventListener('submit',event=>{
   event.preventDefault();
   reset();
+  for (const {formatDate} of inputs) formatDate();
   const fields=Object.fromEntries(inputs.map(({input})=>[input.name,input.value]));
-  // 날짜를 일부만 고르면 value는 빈 문자열이지만 badInput은 참이다.
-  const badDates=inputs.filter(({input})=>input.type==='date' && input.validity.badInput)
-    .map(({input})=>input.name);
-  const data=readManual(fields,koreanToday(),badDates);
+  const data=readManual(fields,koreanToday());
   if (!data.cars.length) {
     showErrors(data.fieldErrors);
     return;

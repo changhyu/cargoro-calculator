@@ -110,3 +110,20 @@ test('sample labels, calculator link and full width offer',()=>{
   assert.match(promo,/header a\s*\{[^}]*text-decoration:none/);
   assert.doesNotMatch(calc,/\.offer\s*\{[^}]*max-width/);
 });
+
+for(const slug of ['promo','rental-calculator']){
+  test(slug+' protects the entire contact link and exposes no other email in HTML or scripts',t=>{
+    const out=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'embed-mail-'));
+    t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+    const result=spawnSync(process.execPath,[path.join(root,'scripts/build-embed.mjs'),out],
+      {encoding:'utf8',timeout:5000});
+    assert.equal(result.status,0,result.stderr);
+    const page=read(path.join(out,slug,'index.html'));
+    const address='cargoro.bpo@gmail.com';
+    const link='<!--email_off--><a href="mailto:'+address+'">'+address+'</a><!--/email_off-->';
+    const footer=page.match(/<footer class="site-footer">(.*?)<\/footer>/s)?.[1];
+    assert.ok(footer?.includes(link),'The whole footer mail link must opt out of obfuscation');
+    const rest=page.replace(link,'');
+    assert.doesNotMatch(rest,/mailto:|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+|<!--\/?email_off-->/iu);
+  });
+}

@@ -17,7 +17,7 @@ const menu=[
   ['/#service','운영 대행 소개'],['/promo/','홍보 도구'],['/rental-calculator/','매출 계산기'],
   ['/partners','관리 화면 체험'],['/help/','도움말']
 ];
-const footer='<footer class="site-footer">카고로 운영자 <a href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a>'+
+const footer='<footer class="site-footer">카고로 운영자 <!--email_off--><a href="mailto:cargoro.bpo@gmail.com">cargoro.bpo@gmail.com</a><!--/email_off-->'+
   '<a href="/legal/terms">이용약관</a><a href="/legal/privacy">개인정보 처리방침</a>'+
   '<a href="/help/#contact">고객센터 문의</a>'+
   '<small>무료 베타에서는 홍보 도구, 매출 계산기, 관리 화면 체험을 제공해요. 다른 기능은 순서대로 열어요.</small></footer>';
